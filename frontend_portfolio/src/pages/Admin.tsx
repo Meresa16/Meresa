@@ -76,6 +76,19 @@ export default function Admin() {
     finally { setBusy(false); }
   }
 
+  async function uploadFile(file?: File) {
+    if (!file) return;
+    setBusy(true); setError('');
+    try {
+      const mediaUrl = await portfolioApi.uploadMedia(file);
+      let current: Record<string, unknown> = {};
+      try { current = parseRecordData(dataText); } catch { /* keep editor content intact; upload URL is shown below */ }
+      current.mediaUrl = mediaUrl;
+      setDataText(JSON.stringify(current, null, 2));
+    } catch (err) { setError(err instanceof Error ? err.message : 'Upload failed.'); }
+    finally { setBusy(false); }
+  }
+
   async function remove(record: PortfolioRecord) {
     if (!window.confirm(`Delete "${record.title}" permanently?`)) return;
     setBusy(true); setError('');
@@ -124,6 +137,7 @@ export default function Admin() {
               <h2 className="text-xl font-semibold">{editing ? 'Edit record' : 'New record'}</h2>
               <label className="block text-sm">Title<input required value={title} onChange={e => setTitle(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
               <label className="block text-sm">Record details (JSON)<textarea required rows={16} value={dataText} onChange={e => setDataText(e.target.value)} spellCheck={false} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs" /></label>
+              <label className="block text-sm">Upload certificate, profile image or project media<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,application/pdf,image/jpeg,image/png,image/webp" onChange={e => void uploadFile(e.target.files?.[0])} className="mt-2 block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-2 file:text-slate-100" /><span className="mt-1 block text-xs text-slate-400">JPG, PNG, WebP or PDF · maximum 10 MB. Uploaded URL is added to the record JSON as mediaUrl.</span></label>
               <label className="block text-sm">Display order<input type="number" value={order} onChange={e => setOrder(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Publish this record</label>
               {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
