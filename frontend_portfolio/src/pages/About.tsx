@@ -5,21 +5,21 @@ import { BarChart3, Database, ExternalLink, MapPin, Shield, ShieldCheck, User } 
 const specialties = [
   {
     title: 'Cyber Analytics & Fraud Monitoring',
-    description: 'At Wegagen Bank, analyze data with statistical methods and rule based to support fraud and risk identification.',
+    description: 'At Wegagen Bank, support enterprise fraud monitoring through transaction data integration, configured monitoring scenarios, and alert analysis.',
     icon: Shield,
     accent: 'text-violet-600 dark:text-violet-300',
     surface: 'bg-violet-100 dark:bg-violet-400/10',
   },
   {
     title: 'Data Warehousing & Business Intelligence',
-    description: 'Design and maintain data warehouses, build ETL pipelines, and create Power BI dashboards and reports.',
+    description: 'Work with enterprise data warehouses, ETL workflows, Oracle BI dashboards, and management reports.',
     icon: Database,
     accent: 'text-cyan-700 dark:text-cyan-300',
     surface: 'bg-cyan-100 dark:bg-cyan-400/10',
   },
   {
     title: 'Software & Database Development',
-    description: 'At INSA, developed software with Python and Java, supported databases, and contributed across the software development lifecycle.',
+    description: 'At INSA, contributed to application development, database solutions, and implementation across the software development lifecycle.',
     icon: BarChart3,
     accent: 'text-indigo-600 dark:text-indigo-300',
     surface: 'bg-indigo-100 dark:bg-indigo-400/10',
