@@ -1,4 +1,4 @@
-import PublishedContent from '../components/PublishedContent';
+import { usePortfolioProfile } from '../hooks/usePortfolioProfile';
 import { motion, useReducedMotion } from 'framer-motion';
 import { BarChart3, Database, ExternalLink, MapPin, Shield, ShieldCheck, User } from 'lucide-react';
 
@@ -33,6 +33,10 @@ const riseIn = {
 
 export default function About() {
   const prefersReducedMotion = useReducedMotion();
+  const profile = usePortfolioProfile();
+  const profileSummary = typeof profile?.data.summary === 'string' ? profile.data.summary : '';
+  const profilePhoto = typeof profile?.data.photoUrl === 'string' ? profile.data.photoUrl : '/profile.jpg';
+  const profileLocation = typeof profile?.data.location === 'string' ? profile.data.location : '{profileLocation}';
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-indigo-50/70 to-cyan-50/60 px-6 py-24 dark:from-gray-950 dark:via-slate-900 dark:to-indigo-950">
@@ -52,7 +56,7 @@ export default function About() {
             About me
           </p>
           <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl">
-            About Meresa Gidey
+            About {profile?.title || 'Meresa Gidey'}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-gray-600 dark:text-gray-300">
             I am a data professional with 8+ years of experience across cyber data analytics,
@@ -77,14 +81,14 @@ export default function About() {
             >
               <div className="overflow-hidden rounded-[1.5rem]">
                 <img
-                  src="/profile.jpg"
+                  src={profilePhoto}
                   alt="Portrait of Meresa Gidey"
                   className="aspect-[4/5] w-full object-cover object-[center_30%]"
                 />
               </div>
               <div className="flex items-center justify-between gap-4 px-2 pb-1 pt-5">
                 <div>
-                  <p className="text-lg font-bold text-gray-900 dark:text-white">Meresa Gidey</p>
+                  <p className="text-lg font-bold text-gray-900 dark:text-white">{profile?.title || 'Meresa Gidey'}</p>
                   <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Cyber Data Analytics · Data Science</p>
                 </div>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-400/10 dark:text-indigo-300">
@@ -172,7 +176,7 @@ export default function About() {
           </motion.a>
         </motion.section>
       </div>
-      <PublishedContent section="profile" heading="Published profile information" />
+
     </div>
   );
 }
