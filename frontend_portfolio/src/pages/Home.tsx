@@ -4,7 +4,7 @@ import { ArrowDown, ArrowRight, BarChart3, Database, ShieldCheck } from 'lucide-
 import { Link } from 'react-router-dom';
 import { usePortfolioProfile } from '../hooks/usePortfolioProfile';
 
-const roles = ['Cyber Data Analyst', 'Data Scientist', 'Data Engineer'];
+const roles = ['Cyber Data Analyst', 'Banking Data Analytics', 'Data & Software Systems'];
 
 export default function Home() {
   const [roleIndex, setRoleIndex] = useState(0);
@@ -113,7 +113,7 @@ export default function Home() {
             transition={{ delay: 0.15, duration: 0.6 }}
             className="mb-5 text-sm font-semibold uppercase tracking-[0.24em] text-indigo-300"
           >
-            Turning complex data into clearer decisions
+            Banking technology · data integration · analytics
           </motion.p>
 
           <motion.h1
@@ -126,7 +126,7 @@ export default function Home() {
           </motion.h1>
 
           <p
-            aria-label={displayHeadline || "I am a Cyber Data Analyst, Data Scientist, and Data Engineer"}
+            aria-label={displayHeadline || "I am a Cyber Data Analyst and Data Science professional"}
             className="mt-5 flex min-h-12 items-center text-xl font-semibold text-slate-100 sm:text-2xl"
           >
             <span aria-hidden="true" className="mr-2 text-indigo-300">I am a</span>
@@ -160,7 +160,7 @@ export default function Home() {
             transition={{ delay: 0.4, duration: 0.65 }}
             className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-200 sm:text-xl"
           >
-            {displaySummary || 'I design data pipelines, analytics, and software that turn complex information into useful insights and practical decisions.'}
+            {displaySummary || 'I work across enterprise fraud management, banking data integration, data analytics, data warehousing and application development, connecting reliable data flows with practical operational insight.'}
           </motion.p>
           <p className="mt-4 text-sm text-slate-300">{typeof profile?.data.location === 'string' ? profile.data.location : 'Addis Ababa, Ethiopia'}</p>
 
