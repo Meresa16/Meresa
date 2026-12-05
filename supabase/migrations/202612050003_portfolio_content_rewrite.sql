@@ -1,6 +1,7 @@
 -- Portfolio-wide content rewrite.
 -- Updates existing public content and inserts missing records without changing the CMS schema.
 
+drop table if exists pg_temp.portfolio_rewrite_seed;
 create temporary table portfolio_rewrite_seed (
   section text not null,
   title text not null,
