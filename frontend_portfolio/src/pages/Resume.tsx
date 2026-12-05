@@ -19,7 +19,7 @@ function items(record: PortfolioRecord, key: string): string[] {
 }
 
 function displayDate(date: string): string {
-  if (!/^\\d{4}(-\\d{2}(-\\d{2})?)?$/.test(date)) return date;
+  if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(date)) return date;
   const [year, month] = date.split('-').map(Number);
   return month ? new Date(year, month - 1, 1).toLocaleDateString('en', { month: 'short', year: 'numeric' }) : String(year);
 }
