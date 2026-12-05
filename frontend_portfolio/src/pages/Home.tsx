@@ -10,7 +10,7 @@ export default function Home() {
   const [roleIndex, setRoleIndex] = useState(0);
   const profile = usePortfolioProfile();
   const displayName = profile?.title || 'Meresa Gidey';
-  const displayHeadline = typeof profile?.data.headline === 'string' ? profile.data.headline : ''; 
+  const displayHeadline = typeof profile?.data.headline === 'string' ? profile.data.headline : '';
   const displaySummary = typeof profile?.data.summary === 'string' ? profile.data.summary : '';
   const prefersReducedMotion = useReducedMotion();
   const pointerX = useMotionValue(0);
@@ -126,21 +126,21 @@ export default function Home() {
           </motion.h1>
 
           <p
-            aria-label="I am a Cyber Data Analyst, Data Scientist, and Data Engineer"
+            aria-label="{displayHeadline || 'I am a Cyber Data Analyst, Data Scientist, and Data Engineer'}"
             className="mt-5 flex min-h-12 items-center text-xl font-semibold text-slate-100 sm:text-2xl"
           >
             <span aria-hidden="true" className="mr-2 text-indigo-300">I am a</span>
             <span aria-hidden="true" className="relative inline-grid min-w-[12rem] overflow-hidden sm:min-w-[15rem]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
-                  key={roles[roleIndex]}
+                  key={displayHeadline || roles[roleIndex]}
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 12, filter: 'blur(4px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12, filter: 'blur(4px)' }}
                   transition={{ duration: 0.35, ease: 'easeOut' }}
                   className="col-start-1 row-start-1 whitespace-nowrap text-indigo-200"
                 >
-                  {roles[roleIndex]}
+                  {displayHeadline || roles[roleIndex]}
                 </motion.span>
               </AnimatePresence>
             </span>
