@@ -106,6 +106,7 @@ export default function Admin() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const mediaPreviewUrl = values.photoUrl || values.mediaUrl || '';
   const visibleRecords = useMemo(() => records.filter(record =>
     record.title.toLowerCase().includes(search.toLowerCase())), [records, search]);
 
@@ -206,12 +207,12 @@ export default function Admin() {
                 {fields[section].map(field => <label key={field.key} className={`block text-sm ${field.kind === 'textarea' || field.kind === 'list' ? 'sm:col-span-2' : ''}`}>{field.label}
                   {field.kind === 'textarea' || field.kind === 'list'
                     ? <textarea rows={field.kind === 'list' ? 3 : 5} value={values[field.key] || ''} onChange={e => setValues(current => ({ ...current, [field.key]: e.target.value }))} placeholder={field.hint || ''} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 p-3" />
-                    : <input type={field.kind === 'date' ? 'date' : field.kind === 'url' ? 'url' : 'text'} value={values[field.key] || ''} onChange={e => setValues(current => ({ ...current, [field.key]: e.target.value }))} placeholder={field.hint || ''} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />}
+                    : <input type={field.kind === 'url' ? 'url' : 'text'} value={values[field.key] || ''} onChange={e => setValues(current => ({ ...current, [field.key]: e.target.value }))} placeholder={field.kind === 'date' ? 'YYYY-MM or YYYY-MM-DD' : field.hint || ''} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />}
                   {field.hint && field.kind !== 'list' && <span className="mt-1 block text-xs text-slate-400">{field.hint}</span>}
                 </label>)}
               </div>
               <label className="block text-sm">Upload certificate, profile image or project media<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,application/pdf,image/jpeg,image/png,image/webp" onChange={e => void uploadFile(e.target.files?.[0])} className="mt-2 block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-2 file:text-slate-100" /><span className="mt-1 block text-xs text-slate-400">JPG, PNG, WebP or PDF · maximum 10 MB.</span></label>
-              {(values.photoUrl || values.mediaUrl) && <p className="break-all text-xs text-emerald-300">Uploaded media: {values.photoUrl || values.mediaUrl}</p>}
+              {mediaPreviewUrl && <div className="space-y-2 rounded-lg border border-slate-700 p-3"><p className="break-all text-xs text-emerald-300">Uploaded media: {mediaPreviewUrl}</p>{/\\.pdf(?:$|\\?)/i.test(mediaPreviewUrl) ? <a href={mediaPreviewUrl} target="_blank" rel="noopener noreferrer" className="text-sm text-indigo-300 underline">Preview PDF</a> : <img src={mediaPreviewUrl} alt="Uploaded portfolio media preview" className="max-h-48 rounded-lg object-contain" />}</div>}
               <label className="block text-sm">Display order<input type="number" value={order} onChange={e => setOrder(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Publish this record</label>
               {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
