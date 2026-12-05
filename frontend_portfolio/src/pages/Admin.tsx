@@ -1,0 +1,137 @@
+import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { LogOut, Plus, Save, Trash2, RefreshCw, ShieldCheck } from 'lucide-react';
+import { portfolioApi, PortfolioRecord, PortfolioSection, parseRecordData } from '../lib/portfolio-api';
+
+const sections: { id: PortfolioSection; label: string }[] = [
+  { id: 'profile', label: 'Profile' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'education', label: 'Education' },
+  { id: 'certification', label: 'Certificates & training' },
+  { id: 'skill_category', label: 'Skill categories' },
+  { id: 'skill', label: 'Skills' },
+  { id: 'project', label: 'Projects' },
+  { id: 'language', label: 'Languages' },
+  { id: 'award', label: 'Awards' },
+  { id: 'publication', label: 'Publications' },
+];
+
+const emptyData = '{\n  "description": ""\n}';
+
+export default function Admin() {
+  const [authenticated, setAuthenticated] = useState(portfolioApi.isAuthenticated());
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [section, setSection] = useState<PortfolioSection>('experience');
+  const [records, setRecords] = useState<PortfolioRecord[]>([]);
+  const [editing, setEditing] = useState<PortfolioRecord | null>(null);
+  const [title, setTitle] = useState('');
+  const [dataText, setDataText] = useState(emptyData);
+  const [published, setPublished] = useState(false);
+  const [order, setOrder] = useState('0');
+  const [search, setSearch] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const visibleRecords = useMemo(() => records.filter((record) =>
+    record.title.toLowerCase().includes(search.toLowerCase())), [records, search]);
+
+  async function load() {
+    setBusy(true);
+    setError('');
+    try { setRecords(await portfolioApi.adminList(section)); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Unable to load records.'); }
+    finally { setBusy(false); }
+  }
+
+  useEffect(() => { if (authenticated) void load(); }, [authenticated, section]);
+
+  async function signIn(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true); setError('');
+    try { await portfolioApi.login(email, password); setAuthenticated(true); setPassword(''); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Sign-in failed.'); }
+    finally { setBusy(false); }
+  }
+
+  function startNew() {
+    setEditing(null); setTitle(''); setDataText(emptyData); setPublished(false); setOrder(String(records.length));
+  }
+
+  function startEdit(record: PortfolioRecord) {
+    setEditing(record); setTitle(record.title); setDataText(JSON.stringify(record.data, null, 2));
+    setPublished(record.is_published); setOrder(String(record.sort_order));
+  }
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true); setError('');
+    try {
+      await portfolioApi.save({
+        ...(editing ? { id: editing.id } : {}),
+        section, title: title.trim(), data: parseRecordData(dataText),
+        is_published: published, sort_order: Number(order) || 0,
+      });
+      await load(); startNew();
+    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to save record.'); }
+    finally { setBusy(false); }
+  }
+
+  async function remove(record: PortfolioRecord) {
+    if (!window.confirm(`Delete "${record.title}" permanently?`)) return;
+    setBusy(true); setError('');
+    try { await portfolioApi.remove(record.id); await load(); if (editing?.id === record.id) startNew(); }
+    catch (err) { setError(err instanceof Error ? err.message : 'Unable to delete record.'); }
+    finally { setBusy(false); }
+  }
+
+  if (!authenticated) {
+    return (
+      <main className="min-h-screen bg-slate-950 px-4 py-20 text-slate-100">
+        <form onSubmit={signIn} className="mx-auto max-w-md space-y-5 rounded-2xl border border-white/10 bg-slate-900 p-8 shadow-2xl">
+          <div className="flex items-center gap-3"><ShieldCheck className="text-indigo-400" size={30} /><div><p className="text-sm text-indigo-300">Portfolio administration</p><h1 className="text-2xl font-bold">Sign in</h1></div></div>
+          <label className="block text-sm">Email<input required type="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
+          <label className="block text-sm">Password<input required type="password" value={password} onChange={e => setPassword(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
+          {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+          <button disabled={busy || !portfolioApi.configured} className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold disabled:opacity-50">{busy ? 'Signing in…' : 'Sign in'}</button>
+          {!portfolioApi.configured && <p className="text-sm text-amber-300">Database setup required. Configure the Supabase environment variables before signing in.</p>}
+        </form>
+      </main>
+    );
+  }
+
+  return (
+    <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 sm:px-6">
+      <div className="mx-auto max-w-7xl">
+        <header className="mb-8 flex flex-wrap items-center justify-between gap-4">
+          <div><p className="text-sm font-semibold uppercase tracking-widest text-indigo-300">Portfolio CMS</p><h1 className="text-3xl font-bold">Admin dashboard</h1><p className="mt-1 text-sm text-slate-400">Manage portfolio content and publication status.</p></div>
+          <button onClick={() => { portfolioApi.logout(); setAuthenticated(false); }} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm"><LogOut size={16} /> Sign out</button>
+        </header>
+        <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
+          <nav className="flex gap-2 overflow-x-auto lg:flex-col">
+            {sections.map(item => <button key={item.id} onClick={() => { setSection(item.id); startNew(); }} className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm ${section === item.id ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}`}>{item.label}</button>)}
+          </nav>
+          <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)]">
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+              <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-semibold">{sections.find(s => s.id === section)?.label}</h2><button onClick={() => void load()} className="rounded-lg border border-slate-700 p-2" aria-label="Refresh"><RefreshCw size={16} /></button></div>
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search records…" className="mb-4 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
+              <div className="space-y-2">
+                {visibleRecords.map(record => <article key={record.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 p-3"><button onClick={() => startEdit(record)} className="min-w-0 flex-1 text-left"><span className="block truncate font-medium">{record.title}</span><span className="text-xs text-slate-400">Order {record.sort_order} · {record.is_published ? 'Published' : 'Draft'}</span></button><button onClick={() => void remove(record)} className="rounded-lg p-2 text-rose-300 hover:bg-rose-950" aria-label={`Delete ${record.title}`}><Trash2 size={16} /></button></article>)}
+                {!visibleRecords.length && <p className="py-8 text-center text-sm text-slate-400">{busy ? 'Loading…' : 'No records found.'}</p>}
+              </div>
+              <button onClick={startNew} className="mt-4 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold"><Plus size={16} /> Add record</button>
+            </div>
+            <form onSubmit={save} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+              <h2 className="text-xl font-semibold">{editing ? 'Edit record' : 'New record'}</h2>
+              <label className="block text-sm">Title<input required value={title} onChange={e => setTitle(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
+              <label className="block text-sm">Record details (JSON)<textarea required rows={16} value={dataText} onChange={e => setDataText(e.target.value)} spellCheck={false} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs" /></label>
+              <label className="block text-sm">Display order<input type="number" value={order} onChange={e => setOrder(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Publish this record</label>
+              {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+              <button disabled={busy || !title.trim()} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 font-semibold disabled:opacity-50"><Save size={16} /> {busy ? 'Saving…' : 'Save record'}</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+  );
+}
