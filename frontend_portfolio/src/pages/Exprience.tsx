@@ -1,3 +1,4 @@
+import PublishedContent from '../components/PublishedContent';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Briefcase, Check, MapPin } from 'lucide-react';
 
@@ -164,6 +165,7 @@ export default function Experience() {
           </ol>
         </div>
       </div>
+      <PublishedContent section="experience" heading="Published work experience" />
     </div>
   );
 }
