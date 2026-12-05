@@ -71,10 +71,6 @@ const fields: Record<PortfolioSection, Field[]> = {
 };
 
 const listKeys = new Set(['responsibilities', 'achievements', 'technologies', 'subjects', 'skills']);
-const emptyData = (): Record<string, unknown> => Object.fromEntries(
-  Object.values(fields).flat().map(field => [field.key, '']),
-);
-
 function valueForInput(value: unknown): string {
   if (Array.isArray(value)) return value.join('\n');
   return value == null ? '' : String(value);
