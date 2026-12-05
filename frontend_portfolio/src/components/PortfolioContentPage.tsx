@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Award, BriefcaseBusiness, CalendarDays, ExternalLink, FileText, GraduationCap, MapPin } from 'lucide-react';
 import { portfolioApi, PortfolioRecord, PortfolioSection } from '../lib/portfolio-api';
+import { isSafeExternalUrl } from '../lib/portfolio-utils';
 
 type Props = { title: string; eyebrow: string; description: string; sections: PortfolioSection[]; fallback?: PortfolioRecord[] };
 const labelMap: Record<string,string> = {
@@ -13,7 +14,6 @@ const labelMap: Record<string,string> = {
   liveUrl:'Live project', publicationUrl:'Publication', publisher:'Publisher', authors:'Authors',
   mediaUrl:'Attachment', photoUrl:'Photo',
 };
-const isHttpUrl = (value: string) => /^https?:\/\//i.test(value);
 function formatValue(key: string, value: unknown) {
   if (Array.isArray(value)) return value.map(String).join(' · ');
   if (typeof value === 'boolean') return value ? 'Yes' : 'No';
@@ -72,7 +72,7 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
                   {(record.data.period || record.data.startDate) && <span className="inline-flex items-center gap-1"><CalendarDays size={14}/>{String(record.data.period || [record.data.startDate,record.data.current ? 'Present' : record.data.endDate].filter(Boolean).join(' – '))}</span>}
                   {record.data.location && <span className="inline-flex items-center gap-1"><MapPin size={14}/>{String(record.data.location)}</span>}
                 </p> : null}
-                {media && (isHttpUrl(media) || mediaIsLocal) && (mediaIsPdf
+                {media && (isSafeExternalUrl(media) || mediaIsLocal) && (mediaIsPdf
                   ? <a href={media} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 underline dark:text-indigo-300"><FileText size={16}/> View attachment</a>
                   : <a href={media} target="_blank" rel="noopener noreferrer"><img src={media} alt={record.title} loading="lazy" className="mt-4 max-h-64 w-full rounded-xl object-cover"/></a>)}
                 <dl className="mt-4 space-y-3">
@@ -82,7 +82,7 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
                     return <div key={key} className="text-sm">
                       <dt className="font-semibold text-gray-600 dark:text-gray-300">{label}</dt>
                       <dd className="mt-0.5 whitespace-pre-wrap leading-relaxed text-gray-600 dark:text-gray-400">
-                        {url && isHttpUrl(value as string) ? <a href={value as string} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-indigo-600 underline dark:text-indigo-300">Open link <ExternalLink size={12}/></a> : formatValue(key,value)}
+                        {url && isSafeExternalUrl(value as string) ? <a href={value as string} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-indigo-600 underline dark:text-indigo-300">Open link <ExternalLink size={12}/></a> : formatValue(key,value)}
                       </dd>
                     </div>;
                   })}
