@@ -139,11 +139,18 @@ export default function Admin() {
   async function save(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError('');
     try {
-      await portfolioApi.save({
+      const [savedRecord] = await portfolioApi.save({
         ...(editing ? { id: editing.id } : {}), section, title: title.trim(),
         data: normalizeData(section, values), is_published: published, sort_order: Number(order) || 0,
       });
-      await load(); startNew();
+      if (savedRecord) {
+        setRecords(current => {
+          const withoutPrevious = current.filter(record => record.id !== savedRecord.id);
+          return [...withoutPrevious, savedRecord].sort((a, b) =>
+            a.sort_order - b.sort_order || b.created_at.localeCompare(a.created_at));
+        });
+      }
+      startNew();
     } catch (err) { setError(err instanceof Error ? err.message : 'Unable to save record.'); }
     finally { setBusy(false); }
   }
