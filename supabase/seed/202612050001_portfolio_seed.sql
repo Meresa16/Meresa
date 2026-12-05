@@ -1,5 +1,5 @@
--- Idempotent starter content copied from the current public portfolio.
--- Review dates and descriptions in /admin before publishing changes.
+-- Idempotent starter content based on the existing public portfolio and user-confirmed career details.
+-- Unverified employment/education dates are intentionally omitted. Review all entries in /admin before publication.
 insert into public.portfolio_content (section, title, data, is_published, sort_order)
 select 'profile', 'Meresa Gidey', jsonb_build_object(
   'headline', 'Cyber Data Analyst and System Administration Officer I',
@@ -12,13 +12,12 @@ where not exists (select 1 from public.portfolio_content where section = 'profil
 insert into public.portfolio_content (section, title, data, is_published, sort_order)
 select 'experience', seed.title, seed.data, true, seed.position
 from (values
-  ('Cyber Data Analytics and System Administration Officer I',
-   '{"organization":"Wegagen Bank S.C.","position":"Cyber Data Analytics and System Administration Officer I","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","current":true,"description":"Supports enterprise fraud management data integration, platform administration and fraud analysis operations.","responsibilities":["Monitor data integration into Enterprise Fraud Management from core banking, digital channels and card systems","Monitor API-based digital-channel feeds and batch data pipelines for large core-banking datasets","Monitor data arrival and investigate integration or processing failures","Manage EFM user lifecycle, access and privileges for branch and head-office users","Support fraud analysis and operational investigation"],"technologies":["SQL","APIs","Batch data pipelines","Enterprise Fraud Management"]}'::jsonb, 1),
+  ('Cyber Data Analyst and System Administration Officer I',
+   '{"organization":"Wegagen Bank S.C.","position":"Cyber Data Analyst and System Administration Officer I","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","current":true,"description":"Supports enterprise fraud management data integration, platform administration and fraud analysis operations.","responsibilities":["Monitor data integration into Enterprise Fraud Management from core banking, digital channels and card systems","Monitor API-based digital-channel feeds and batch data pipelines for large core-banking datasets","Monitor data arrival and investigate integration or processing failures","Manage EFM user lifecycle, access and privileges for branch and head-office users","Support fraud analysis and operational investigation"],"technologies":["SQL","APIs","Batch data pipelines","Enterprise Fraud Management"]}'::jsonb, 1),
   ('Data Warehouse and Analytics Officer',
    '{"organization":"Wegagen Bank S.C.","position":"Data Warehouse and Analytics Officer","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","current":false,"description":"Worked on data warehousing, analytics, reporting and business intelligence.","responsibilities":["Developed and maintained data warehouse structures","Built ETL workflows to integrate and prepare data","Created dashboards and reports using Oracle BI and SQL","Translated reporting requirements into analytical outputs"],"technologies":["Oracle BI","Oracle SQL Developer","SQL","ETL"]}'::jsonb, 2),
   ('Application Software Developer',
-   '{"organization":"Information Network Security Administration (INSA)","position":"Application Software Developer","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","startDate":"2019-12-22","endDate":"2022-12-24","current":false,"description":"Contributed to application development across the software development lifecycle.","responsibilities":["Participated in planning, requirements analysis and solution design","Implemented and tested application features","Prepared technical documentation and supported deployment","Supported monitoring and maintenance after deployment"],"technologies":["Python","JavaScript","MongoDB"]}'::jsonb, 3),
-  (
+   '{"organization":"Information Network Security Administration (INSA)","position":"Application Software Developer","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","startDate":"2019-12-22","endDate":"2022-12-24","current":false,"description":"Contributed to application development across the software development lifecycle.","responsibilities":["Participated in planning, requirements analysis and solution design","Implemented and tested application features","Prepared technical documentation and supported deployment","Supported monitoring and maintenance after deployment"],"technologies":["Python","JavaScript","MongoDB"]}'::jsonb, 3)
 ) as seed(title,data,position)
 where not exists (select 1 from public.portfolio_content where section = 'experience');
 
@@ -33,7 +32,7 @@ where not exists (select 1 from public.portfolio_content where section = 'educat
 insert into public.portfolio_content (section, title, data, is_published, sort_order)
 select 'certification', seed.title, seed.data, true, seed.position
 from (values
-  ('CompTIA CySA+ Training (Cybersecurity Analyst)', '{"issuer":"Apptech Learning Center","credentialType":"training"}'::jsonb, 1),
+  ('Cybersecurity Analyst Training', '{"issuer":"Apptech Learning Center","credentialType":"training"}'::jsonb, 1),
   ('Data Analysis Fundamentals', '{"issuer":"Udacity","credentialType":"course","verificationUrl":"https://learn.udacity.com/view-certificate/nd002-gc-251"}'::jsonb, 2),
   ('Power BI Certificate of Achievement', '{"issuer":"365 Data Science","credentialType":"course","verificationUrl":"https://learn.365financialanalyst.com/certificates/CC-37AF3DC2A1/"}'::jsonb, 3),
   ('Introduction to Data & Data Science', '{"issuer":"365 Data Science","credentialType":"course","verificationUrl":"https://learn.365datascience.com/c/30fbcfc48a"}'::jsonb, 4),
@@ -56,7 +55,7 @@ where not exists (select 1 from public.portfolio_content where section = 'skill_
 insert into public.portfolio_content (section, title, data, is_published, sort_order)
 select 'project', seed.title, seed.data, true, seed.position
 from (values
-  ('Financial Fraud Detection & Monitoring', '{"organization":"Wegagen Bank S.C.","period":"2025 – Present","category":"Data Analytics","description":"Fraud-monitoring work combining rule-based logic and statistical analysis to support identification and assessment of potential financial fraud risks.","technologies":["SQL","Statistical Analysis"]}'::jsonb, 1),
-  ('App Lifecycle Management System', '{"organization":"INSA","period":"2019 – 2022","category":"Software Development","description":"Contributed to application lifecycle management software development.","technologies":["Express.js","Next.js","MongoDB","Docker","Git"],"liveUrl":"https://task-mogndb.vercel.app/login"}'::jsonb, 2)
+  ('Financial Fraud Detection & Monitoring', '{"organization":"Wegagen Bank S.C.","category":"Data Analytics","description":"Supports fraud monitoring through configured scenario rules, alert analysis and statistical review of potential financial fraud risks.","technologies":["SQL","Statistical Analysis"]}'::jsonb, 1),
+  ('App Lifecycle Management System', '{"organization":"INSA","category":"Software Development","description":"Contributed to application lifecycle management software development.","technologies":["Express.js","Next.js","MongoDB","Docker","Git"],"liveUrl":"https://task-mogndb.vercel.app/login"}'::jsonb, 2)
 ) as seed(title,data,position)
 where not exists (select 1 from public.portfolio_content where section = 'project');
