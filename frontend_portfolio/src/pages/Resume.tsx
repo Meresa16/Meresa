@@ -18,12 +18,18 @@ function items(record: PortfolioRecord, key: string): string[] {
   return Array.isArray(item) ? item.map(String).filter(Boolean) : [];
 }
 
+function displayDate(date: string): string {
+  if (!/^\\d{4}(-\\d{2}(-\\d{2})?)?$/.test(date)) return date;
+  const [year, month] = date.split('-').map(Number);
+  return month ? new Date(year, month - 1, 1).toLocaleDateString('en', { month: 'short', year: 'numeric' }) : String(year);
+}
+
 function dateRange(record: PortfolioRecord): string {
   const period = value(record, 'period');
   if (period) return period;
-  const start = value(record, 'startDate');
+  const start = displayDate(value(record, 'startDate'));
   const current = record.data.current === true || value(record, 'endDate') === 'Present';
-  const end = current ? 'Present' : value(record, 'endDate');
+  const end = current ? 'Present' : displayDate(value(record, 'endDate'));
   return [start, end].filter(Boolean).join(' – ');
 }
 
