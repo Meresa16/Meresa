@@ -1,3 +1,4 @@
+import PublishedContent from '../components/PublishedContent';
 import { motion, useReducedMotion } from 'framer-motion';
 import { BarChart3, BrainCircuit, Code2, Server } from 'lucide-react';
 
@@ -127,6 +128,7 @@ export default function Skills() {
           ))}
         </motion.div>
       </div>
+      <PublishedContent section={['skill_category', 'skill']} heading="Published skills" />
     </div>
   );
 }
