@@ -1,0 +1,57 @@
+# Dynamic portfolio setup
+
+The repository's existing Node and Python services are for the crypto/BigQuery feature; neither currently provides portfolio CRUD, a portfolio database, or administrator authentication. The portfolio frontend is deployed as a Vite SPA on Vercel. This feature therefore uses Supabase (managed PostgreSQL, Auth, PostgREST and Storage) rather than coupling portfolio content to the unrelated crypto service.
+
+## 1. Create and configure Supabase
+
+1. Create a Supabase project.
+2. Open the SQL Editor and run `supabase/migrations/202612050001_dynamic_portfolio.sql`.
+3. In Authentication, create the administrator user with a strong password.
+4. Set that user's **app_metadata** role to `admin` using a trusted server-side/admin operation. Do not set the role in user-editable metadata. Example using the Supabase dashboard SQL editor:
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = 'YOUR_ADMIN_EMAIL';
+```
+
+5. Copy the project URL and anon/publishable key into `frontend_portfolio/.env.local` using the names in `.env.example`.
+6. Add the same two variables to the Vercel project for Production and Preview, then redeploy.
+
+The anon/publishable key is intended for browser use. Never put a service-role key, database password, or admin credential in any `VITE_*` variable.
+
+## 2. Admin dashboard
+
+Visit `/admin`. Sign in with the administrator account created above. Row-level security permits public reads only for published content and permits writes only for authenticated users whose signed JWT app_metadata role is `admin`.
+
+Content records use a section discriminator and JSONB payload so the dashboard can evolve without a migration for every optional CV field. The supported sections are profile, experience, education, certification, skill_category, skill, project, language, award and publication.
+
+## 3. Content shape
+
+Use a clear title and keep section-specific fields in the JSON object. For example, an experience record can use:
+
+```json
+{
+  "organization": "Wegagen Bank S.C.",
+  "position": "Cyber Data Analytics and System Administration Officer I",
+  "employmentType": "Full-time",
+  "location": "Addis Ababa, Ethiopia",
+  "startDate": "2025-01",
+  "endDate": null,
+  "current": true,
+  "description": "Supports enterprise fraud management data integration and platform administration.",
+  "responsibilities": [],
+  "achievements": [],
+  "technologies": []
+}
+```
+
+A certification record should distinguish formal certifications from training using a `credentialType` value such as `certification`, `course` or `training`. Do not publish confidential credential documents.
+
+## 4. Important deployment notes
+
+- This repository's Vercel deployment currently rewrites SPA routes to `index.html`; the new `/admin` route is a client-side route.
+- Supabase is a required external service. The repository branch cannot provision the project or set Vercel secrets on your behalf.
+- The migration creates a private media bucket with admin-only upload/read/delete policies. Upload UI and signed-download workflows should be completed before storing private certificate files.
+- The generic admin editor currently stores section data as validated JSON. A follow-up UI pass should replace this with field-specific forms once the final field vocabulary and imported CV records are reviewed.
+- CV output can be printed to PDF by the browser after a dedicated CV preview is connected to the published records. Do not treat a static PDF as synchronized with the database.
