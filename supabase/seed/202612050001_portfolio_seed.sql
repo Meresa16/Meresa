@@ -1,6 +1,7 @@
 -- Seed the complete CV dataset using the same idempotent upsert logic as migration 202612050002.
 -- Complete dynamic CV content. Safe to re-run: updates matching section/title rows and inserts missing rows.
-create temporary table cv_seed(section text,title text,data jsonb,sort_order integer) on commit drop;
+drop table if exists pg_temp.cv_seed;
+create temporary table cv_seed(section text,title text,data jsonb,sort_order integer);
 insert into cv_seed(section,title,data,sort_order) values
 ('profile','Meresa Gidey','{"headline":"Cyber Data Analyst | Data Analytics | Data Engineering | Software Development","summary":"Data Science and Information Systems professional with over eight years of experience in banking technology, cybersecurity, data analytics, data warehousing, and software development. Currently serving as a Cyber Data Analyst and System Administration Officer I at Wegagen Bank, specializing in Enterprise Fraud Management, banking data integration, system administration, and fraud analysis. Previously worked in data warehousing and application development at Wegagen Bank and INSA. Holds an MSc in Data Science and a BSc in Information Systems, with technical expertise in SQL, Python, business intelligence, data engineering, and enterprise systems.","email":"meresagidey0938@gmail.com","phone":"+251 938 140 959","location":"Addis Ababa, Ethiopia","website":"https://meresa.vercel.app","githubUrl":"https://github.com/Meresa16","photoUrl":"/profile.jpg"}'::jsonb,0),
 ('experience','Cyber Data Analyst and System Administration Officer I','{"role":"Cyber Data Analyst and System Administration Officer I","organization":"Wegagen Bank S.C.","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","startDate":"2025-01","endDate":"Present","current":true,"description":"Support Enterprise Fraud Management data integration, platform administration, system monitoring, and fraud analysis operations.","responsibilities":["Monitor and support EFM data integration from core banking, digital banking channels, and card systems.","Monitor API-based integrations for digital channels and batch-processing pipelines for high-volume core banking data.","Monitor data arrival and processing status; investigate integration issues using logs, metadata, and SQL analysis.","Manage EFM user lifecycle, access rights, roles, and privileges for branch and head-office users.","Support fraud analysis through transaction monitoring, alert investigation, and review of suspicious transaction patterns."],"technologies":["SQL","PL/SQL","REST APIs","Batch data pipelines","Enterprise Fraud Management"]}'::jsonb,1),
@@ -32,6 +33,26 @@ insert into cv_seed(section,title,data,sort_order) values
 ('language','English','{"proficiency":"Professional working proficiency"}'::jsonb,1),
 ('language','Amharic','{"proficiency":"Language"}'::jsonb,2),
 ('language','Tigrinya','{"proficiency":"Language"}'::jsonb,3);
+
+-- Normalize legacy titles from the earlier starter seed to avoid duplicate CV entries.
+update public.portfolio_content set title='Data Warehouse and Analytics Officer II'
+where section='experience' and title='Data Warehouse and Analytics Officer'
+  and not exists(select 1 from public.portfolio_content where section='experience' and title='Data Warehouse and Analytics Officer II');
+update public.portfolio_content set title='Financial Fraud Monitoring and EFM Data Integration'
+where section='project' and title='Financial Fraud Detection & Monitoring'
+  and not exists(select 1 from public.portfolio_content where section='project' and title='Financial Fraud Monitoring and EFM Data Integration');
+update public.portfolio_content set title='Data Analysis Fundamentals Nanodegree'
+where section='certification' and title='Data Analysis Fundamentals'
+  and not exists(select 1 from public.portfolio_content where section='certification' and title='Data Analysis Fundamentals Nanodegree');
+update public.portfolio_content set title='Introduction to Data and Data Science'
+where section='certification' and title='Introduction to Data & Data Science'
+  and not exists(select 1 from public.portfolio_content where section='certification' and title='Introduction to Data and Data Science');
+update public.portfolio_content set title='Data Science Training'
+where section='certification' and title='Short-term Training on Data Science'
+  and not exists(select 1 from public.portfolio_content where section='certification' and title='Data Science Training');
+update public.portfolio_content set title='CompTIA CySA+ Training'
+where section='certification' and title='Cybersecurity Analyst Training'
+  and not exists(select 1 from public.portfolio_content where section='certification' and title='CompTIA CySA+ Training');
 
 update public.portfolio_content as p
 set data=s.data, sort_order=s.sort_order, is_published=true, updated_at=now()
