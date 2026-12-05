@@ -32,7 +32,7 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
     let active = true;
     if (!portfolioApi.configured) { setRecords(fallback); setLoading(false); return; }
     setLoading(true); setFailed(false);
-    Promise.all(sections.map(section => portfolioApi.publicList(section)))
+    Promise.all(sectionKey.split('|').map(section => portfolioApi.publicList(section as PortfolioSection)))
       .then(groups => { if(active) setRecords(groups.flat().sort((a,b)=>a.sort_order-b.sort_order)); })
       .catch(() => { if(active) { setFailed(true); setRecords([]); } })
       .finally(() => { if(active) setLoading(false); });
