@@ -1,6 +1,7 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { LogOut, Plus, Save, Trash2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { portfolioApi, PortfolioRecord, PortfolioSection } from '../lib/portfolio-api';
+import { parseListInput } from '../lib/portfolio-utils';
 
 type Field = { key: string; label: string; kind?: 'text' | 'textarea' | 'list' | 'url' | 'date'; hint?: string };
 const sections: { id: PortfolioSection; label: string }[] = [
@@ -82,10 +83,11 @@ function normalizeData(section: PortfolioSection, values: Record<string, string>
     const value = values[field.key]?.trim() ?? '';
     if (!value) continue;
     result[field.key] = listKeys.has(field.key)
-      ? value.split(/[,\n]/).map(item => item.trim()).filter(Boolean)
+      ? parseListInput(value)
       : value;
   }
   if (values.mediaUrl?.trim()) result.mediaUrl = values.mediaUrl.trim();
+  if (values.photoUrl?.trim()) result.photoUrl = values.photoUrl.trim();
   return result;
 }
 
@@ -122,7 +124,7 @@ export default function Admin() {
 
   function startEdit(record: PortfolioRecord) {
     setEditing(record); setTitle(record.title);
-    setValues({ ...Object.fromEntries(fields[section].map(field => [field.key, valueForInput(record.data[field.key])])), mediaUrl: valueForInput(record.data.mediaUrl) });
+    setValues({ ...Object.fromEntries(fields[section].map(field => [field.key, valueForInput(record.data[field.key])])), mediaUrl: valueForInput(record.data.mediaUrl), photoUrl: valueForInput(record.data.photoUrl) });
     setPublished(record.is_published); setOrder(String(record.sort_order));
   }
 
@@ -150,7 +152,7 @@ export default function Admin() {
     setBusy(true); setError('');
     try {
       const mediaUrl = await portfolioApi.uploadMedia(file);
-      setValues(current => ({ ...current, mediaUrl }));
+      setValues(current => ({ ...current, [section === 'profile' && file.type.startsWith('image/') ? 'photoUrl' : 'mediaUrl']: mediaUrl }));
     } catch (err) { setError(err instanceof Error ? err.message : 'Upload failed.'); }
     finally { setBusy(false); }
   }
@@ -209,7 +211,7 @@ export default function Admin() {
                 </label>)}
               </div>
               <label className="block text-sm">Upload certificate, profile image or project media<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,application/pdf,image/jpeg,image/png,image/webp" onChange={e => void uploadFile(e.target.files?.[0])} className="mt-2 block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-2 file:text-slate-100" /><span className="mt-1 block text-xs text-slate-400">JPG, PNG, WebP or PDF · maximum 10 MB.</span></label>
-              {typeof values.mediaUrl === 'string' && values.mediaUrl && <p className="break-all text-xs text-emerald-300">Uploaded media: {values.mediaUrl}</p>}
+              {(values.photoUrl || values.mediaUrl) && <p className="break-all text-xs text-emerald-300">Uploaded media: {values.photoUrl || values.mediaUrl}</p>}
               <label className="block text-sm">Display order<input type="number" value={order} onChange={e => setOrder(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Publish this record</label>
               {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
