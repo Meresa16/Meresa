@@ -16,6 +16,7 @@ import Contact from './pages/Contact';
 import Experience from './pages/Exprience';
 import Footer from './components/Footer';
 import Projects from './pages/Projects';
+import Admin from './pages/Admin';
 
 function App() {
   const location = useLocation();
@@ -25,7 +26,7 @@ function App() {
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <div className="min-h-screen bg-white font-sans transition-colors duration-300 dark:bg-gray-900">
-          <Header />
+          {location.pathname.startsWith('/admin') ? null : <Header />}
           <AnimatePresence mode="wait" initial={false}>
             <motion.main
               key={location.pathname}
@@ -35,6 +36,7 @@ function App() {
               transition={{ duration: 0.22, ease: 'easeOut' }}
             >
               <Routes location={location}>
+                <Route path="/admin" element={<Admin />} />
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/education" element={<Education />} />
@@ -46,7 +48,7 @@ function App() {
               </Routes>
             </motion.main>
           </AnimatePresence>
-          <Footer />
+          {location.pathname.startsWith('/admin') ? null : <Footer />}
           <Toaster position="top-right" />
         </div>
       </ThemeProvider>
