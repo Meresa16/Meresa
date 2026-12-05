@@ -83,7 +83,7 @@ export default function Resume() {
             <h1 className="text-3xl font-bold">{profile?.title || 'Professional Profile'}</h1>
             <p className="mt-2 text-lg font-semibold text-indigo-700">{value(profile, 'headline', 'professionalHeadline')}</p>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
-              {['email','phone','location','website'].map(key => profile?.data[key] ? <span key={key}>{String(profile.data[key])}</span> : null)}
+              {['email','phone','location','website','linkedinUrl','githubUrl'].map(key => profile?.data[key] ? <span key={key}>{String(profile.data[key])}</span> : null)}
             </div>
             {value(profile!, 'summary','about') && <p className="mt-4 text-sm leading-relaxed">{value(profile!, 'summary','about')}</p>}
           </header>
@@ -99,6 +99,7 @@ export default function Resume() {
                     </div>
                     <p className="text-sm font-medium text-gray-700">{value(record,'organization','institution','issuer','category','position')}</p>
                     {value(record,'description','summary') && <p className="mt-1 text-sm leading-relaxed">{value(record,'description','summary')}</p>}
+                    {value(record,'verificationUrl','githubUrl','liveUrl','publicationUrl') && <p className="mt-1 break-all text-xs text-gray-600">{value(record,'verificationUrl','githubUrl','liveUrl','publicationUrl')}</p>}
                     {['responsibilities','achievements','technologies','skills','subjects'].map(key => {
                       const items = list(record,key);
                       return items.length ? <p key={key} className="mt-1 text-sm"><strong className="capitalize">{key}: </strong>{items.join('; ')}</p> : null;
