@@ -35,7 +35,7 @@ export default function About() {
   const prefersReducedMotion = useReducedMotion();
   const profile = usePortfolioProfile();
   const profileSummary = typeof profile?.data.summary === 'string' ? profile.data.summary : '';
-  const profilePhoto = typeof profile?.data.photoUrl === 'string' ? profile.data.photoUrl : '/profile.jpg';
+  const profilePhoto = typeof profile?.data.photoUrl === 'string' ? profile.data.photoUrl : typeof profile?.data.mediaUrl === 'string' ? profile.data.mediaUrl : '/profile.jpg';
   const profileLocation = typeof profile?.data.location === 'string' ? profile.data.location : 'Addis Ababa, Ethiopia';
 
   return (
