@@ -6,7 +6,8 @@ The repository's existing Node and Python services are for the crypto/BigQuery f
 
 1. Create a Supabase project.
 2. Open the SQL Editor and run `supabase/migrations/202612050001_dynamic_portfolio.sql`.
-3. In Authentication, create the administrator user with a strong password.
+3. Run `supabase/seed/202612050001_portfolio_seed.sql` to import the current portfolio starter records. Review each imported record in `/admin` before relying on it.
+4. In Authentication, create the administrator user with a strong password.
 4. Set that user's **app_metadata** role to `admin` using a trusted server-side/admin operation. Do not set the role in user-editable metadata. Example using the Supabase dashboard SQL editor:
 
 ```sql
@@ -15,8 +16,8 @@ set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"ad
 where email = 'YOUR_ADMIN_EMAIL';
 ```
 
-6. Copy the project URL and anon/publishable key into `frontend_portfolio/.env.local` using the names in `.env.example`.
-7. Add the same two variables to the Vercel project for Production and Preview, then redeploy.
+5. Copy the project URL and anon/publishable key into `frontend_portfolio/.env.local` using the names in `.env.example`.
+6. Add the same two variables to the Vercel project for Production and Preview, then redeploy.
 
 The anon/publishable key is intended for browser use. Never put a service-role key, database password, or admin credential in any `VITE_*` variable.
 
@@ -54,4 +55,4 @@ A certification record should distinguish formal certifications from training us
 - Supabase is a required external service. The repository branch cannot provision the project or set Vercel secrets on your behalf.
 - The migration creates a publicly readable media bucket with administrator-only upload and delete policies. Only upload files that are intended to be publicly visible on the portfolio.
 - The admin editor currently provides reusable section management with a validated JSON details editor, publication toggle, ordering, title search, and media upload. The JSON editor keeps optional section-specific fields flexible; field-specific guided forms and richer search/filter controls remain a follow-up improvement.
-- CV output can be printed to PDF by the browser after a dedicated CV preview is connected to the published records. Do not treat a static PDF as synchronized with the database.
+- The Resume page reads published database records and provides Full CV and Concise CV previews. Download PDF opens the browser print dialog; choose Save as PDF. The generated output reflects published records at the time it is loaded.
