@@ -94,6 +94,26 @@ export const portfolioApi = {
       }, true,
     );
   },
+  async uploadMedia(file: File) {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    if (!allowed.includes(file.type)) throw new Error('Only JPG, PNG, WebP and PDF files are accepted.');
+    if (file.size > 10 * 1024 * 1024) throw new Error('File size must not exceed 10 MB.');
+    const { url, key } = config();
+    const token = accessToken();
+    if (!token) throw new Error('Please sign in again before uploading.');
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '-');
+    const path = `uploads/${crypto.randomUUID()}-${safeName}`;
+    const response = await fetch(`${url}/storage/v1/object/portfolio-media/${path}`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${token}`, 'Content-Type': file.type, 'x-upsert': 'false' },
+      body: file,
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({}));
+      throw new Error(body.message || body.error || `Upload failed (${response.status})`);
+    }
+    return `${url}/storage/v1/object/public/portfolio-media/${path}`;
+  },
   async remove(id: string) {
     await request<void>(`/rest/v1/portfolio_content?id=eq.${id}`, { method: 'DELETE' }, true);
   },
