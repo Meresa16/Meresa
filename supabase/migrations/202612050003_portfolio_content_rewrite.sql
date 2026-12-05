@@ -6,7 +6,7 @@ create temporary table portfolio_rewrite_seed (
   title text not null,
   data jsonb not null,
   sort_order integer not null
-) on commit drop;
+);
 
 insert into portfolio_rewrite_seed(section,title,data,sort_order) values
 ('profile','Meresa Gidey Welemariam','{"headline":"Cyber Data Analyst | Enterprise Fraud Management | Data Integration","summary":"Data Science and Information Systems professional with more than eight years of experience across banking technology, enterprise fraud management, data analytics, data warehousing, cybersecurity and software development. Currently serving as a Cyber Data Analyst and System Administration Officer I at Wegagen Bank, supporting integrations into the Enterprise Fraud Management platform from core banking, digital channels and card systems. Experienced in monitoring API and batch data feeds, investigating data-processing issues, managing platform user access, supporting fraud-alert analysis, developing BI reports and contributing to application delivery. Holds an MSc in Data Science (CGPA 3.7/4.0) and a BSc in Information Systems.","email":"meresagidey0938@gmail.com","phone":"+251 938 140 959","location":"Addis Ababa, Ethiopia","website":"https://meresa.vercel.app","linkedinUrl":"https://www.linkedin.com/in/meresa-gidey-3a8b6b145","githubUrl":"https://github.com/meresa16","photoUrl":"/profile.jpg"}'::jsonb,0),
