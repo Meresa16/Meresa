@@ -5,9 +5,9 @@ import { portfolioApi, PortfolioRecord, PortfolioSection } from '../lib/portfoli
 
 const cvSections: PortfolioSection[] = ['profile','experience','education','certification','skill_category','skill','project','language','award','publication'];
 
-function value(record: PortfolioRecord, ...keys: string[]): string {
+function value(record: PortfolioRecord | undefined, ...keys: string[]): string {
   for (const key of keys) {
-    const item = record.data[key];
+    const item = record?.data[key];
     if (typeof item === 'string' && item.trim()) return item;
     if (typeof item === 'number') return String(item);
   }
@@ -81,7 +81,7 @@ export default function Resume() {
         <article className="cv-sheet mx-auto max-w-4xl rounded-xl border border-gray-200 bg-white p-8 text-gray-900 shadow-xl sm:p-12">
           <header className="border-b-2 border-indigo-600 pb-6">
             <h1 className="text-3xl font-bold">{profile?.title || 'Professional Profile'}</h1>
-            <p className="mt-2 text-lg font-semibold text-indigo-700">{value(profile!, 'headline', 'professionalHeadline')}</p>
+            <p className="mt-2 text-lg font-semibold text-indigo-700">{value(profile, 'headline', 'professionalHeadline')}</p>
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
               {['email','phone','location','website'].map(key => profile?.data[key] ? <span key={key}>{String(profile.data[key])}</span> : null)}
             </div>
