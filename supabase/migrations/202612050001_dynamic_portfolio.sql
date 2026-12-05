@@ -46,9 +46,9 @@ on public.portfolio_content for all
 using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
 with check ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin');
 
--- Private-by-default bucket for uploaded credentials and profile media.
+-- Publicly readable media bucket; uploads and deletion remain admin-only.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('portfolio-media', 'portfolio-media', false, 10485760,
+values ('portfolio-media', 'portfolio-media', true, 10485760,
         array['image/jpeg','image/png','image/webp','application/pdf'])
 on conflict (id) do nothing;
 
