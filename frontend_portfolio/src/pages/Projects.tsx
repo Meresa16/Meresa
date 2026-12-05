@@ -1,3 +1,4 @@
+import PublishedContent from '../components/PublishedContent';
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -113,6 +114,7 @@ const Projects: React.FC = () => {
         )}
       </AnimatePresence>
 
+      <PublishedContent section="project" heading="Published projects" />
     </div>
   );
 };
