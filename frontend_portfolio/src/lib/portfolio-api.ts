@@ -65,6 +65,7 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
     }
   }
   if (!response.ok) {
+    if (authenticated && response.status === 401) { sessionStorage.removeItem(tokenKey); sessionStorage.removeItem(refreshKey); }
     const body = await response.json().catch(() => ({}));
     throw new Error(body.message || body.msg || body.error_description || `Request failed (${response.status})`);
   }
