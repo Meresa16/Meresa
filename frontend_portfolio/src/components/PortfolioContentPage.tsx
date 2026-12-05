@@ -112,16 +112,17 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
   const [loading, setLoading] = useState(portfolioApi.configured);
   const [failed, setFailed] = useState(false);
   const sectionKey = sections.join('|');
+  const requestedSections = useMemo(() => sections, [sectionKey]);
   useEffect(() => {
     let active = true;
     if (!portfolioApi.configured) return;
     setFailed(false);
-    portfolioApi.publicListMany(sections)
+    portfolioApi.publicListMany(requestedSections)
       .then(data => { if (active) setRecords(data.sort((a, b) => a.sort_order - b.sort_order)); })
       .catch(() => { if (active) { setFailed(true); setRecords([]); } })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [sectionKey]);
+  }, [requestedSections]);
   const grouped = useMemo(() => records.reduce<Record<string, PortfolioRecord[]>>((acc, record) => {
     (acc[record.section] ||= []).push(record);
     return acc;
