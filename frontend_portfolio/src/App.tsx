@@ -1,21 +1,20 @@
-
-
-
+import { lazy, Suspense } from 'react';
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'framer-motion';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { Toaster } from 'sonner';
-import { ThemeProvider } from './context/ThemeContext'; // Ensure this path is correct
+import { ThemeProvider } from './context/ThemeContext';
 import Header from './components/Header';
-import Home from './pages/Home';
-import About from './pages/About';
-import Education from './pages/Education';
-// import Experience from './pages/Experience';
-import Skills from './pages/Skills';
-import Resume from './pages/Resume';
-import Contact from './pages/Contact';
-import Experience from './pages/Exprience';
 import Footer from './components/Footer';
-import Projects from './pages/Projects';
+
+const Home = lazy(() => import('./pages/Home'));
+const About = lazy(() => import('./pages/About'));
+const Education = lazy(() => import('./pages/Education'));
+const Skills = lazy(() => import('./pages/Skills'));
+const Resume = lazy(() => import('./pages/Resume'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Experience = lazy(() => import('./pages/Exprience'));
+const Projects = lazy(() => import('./pages/Projects'));
+const Admin = lazy(() => import('./pages/Admin'));
 
 function App() {
   const location = useLocation();
@@ -25,7 +24,7 @@ function App() {
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <div className="min-h-screen bg-white font-sans transition-colors duration-300 dark:bg-gray-900">
-          <Header />
+          {location.pathname.startsWith('/admin') ? null : <Header />}
           <AnimatePresence mode="wait" initial={false}>
             <motion.main
               key={location.pathname}
@@ -34,19 +33,22 @@ function App() {
               exit={prefersReducedMotion ? undefined : { opacity: 0, y: -6 }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
             >
-              <Routes location={location}>
-                <Route path="/" element={<Home />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/education" element={<Education />} />
-                <Route path="/experience" element={<Experience />} />
-                <Route path="/skills" element={<Skills />} />
-                <Route path="/projects" element={<Projects />} />
-                <Route path="/resume" element={<Resume />} />
-                <Route path="/contact" element={<Contact />} />
-              </Routes>
+              <Suspense fallback={<div className="min-h-[50vh] px-6 py-24 text-center text-gray-500" role="status">Loading page…</div>}>
+                <Routes location={location}>
+                  <Route path="/admin" element={<Admin />} />
+                  <Route path="/" element={<Home />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/education" element={<Education />} />
+                  <Route path="/experience" element={<Experience />} />
+                  <Route path="/skills" element={<Skills />} />
+                  <Route path="/projects" element={<Projects />} />
+                  <Route path="/resume" element={<Resume />} />
+                  <Route path="/contact" element={<Contact />} />
+                </Routes>
+              </Suspense>
             </motion.main>
           </AnimatePresence>
-          <Footer />
+          {location.pathname.startsWith('/admin') ? null : <Footer />}
           <Toaster position="top-right" />
         </div>
       </ThemeProvider>

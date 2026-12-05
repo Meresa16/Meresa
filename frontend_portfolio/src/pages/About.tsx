@@ -1,3 +1,4 @@
+import { usePortfolioProfile } from '../hooks/usePortfolioProfile';
 import { motion, useReducedMotion } from 'framer-motion';
 import { BarChart3, Database, ExternalLink, MapPin, Shield, ShieldCheck, User } from 'lucide-react';
 
@@ -32,6 +33,10 @@ const riseIn = {
 
 export default function About() {
   const prefersReducedMotion = useReducedMotion();
+  const profile = usePortfolioProfile();
+  const profileSummary = typeof profile?.data.summary === 'string' ? profile.data.summary : '';
+  const profilePhoto = typeof profile?.data.photoUrl === 'string' ? profile.data.photoUrl : typeof profile?.data.mediaUrl === 'string' ? profile.data.mediaUrl : '/profile.jpg';
+  const profileLocation = typeof profile?.data.location === 'string' ? profile.data.location : 'Addis Ababa, Ethiopia';
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-indigo-50/70 to-cyan-50/60 px-6 py-24 dark:from-gray-950 dark:via-slate-900 dark:to-indigo-950">
@@ -51,11 +56,10 @@ export default function About() {
             About me
           </p>
           <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-5xl">
-            About Meresa Gidey
+            About {profile?.title || 'Meresa Gidey'}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-            I am a data professional with 8+ years of experience across cyber data analytics,
-            data warehousing, business intelligence, and software development.
+            {profileSummary || 'I am a data professional with experience across cyber data analytics, data warehousing, business intelligence, and software development.'}
           </p>
         </motion.header>
 
@@ -76,15 +80,15 @@ export default function About() {
             >
               <div className="overflow-hidden rounded-[1.5rem]">
                 <img
-                  src="/profile.jpg"
+                  src={profilePhoto}
                   alt="Portrait of Meresa Gidey"
                   className="aspect-[4/5] w-full object-cover object-[center_30%]"
                 />
               </div>
               <div className="flex items-center justify-between gap-4 px-2 pb-1 pt-5">
                 <div>
-                  <p className="text-lg font-bold text-gray-900 dark:text-white">Meresa Gidey</p>
-                  <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Cyber Data Analytics · Data Science</p>
+                  <p className="text-lg font-bold text-gray-900 dark:text-white">{profile?.title || 'Meresa Gidey'}</p>
+                  <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{typeof profile?.data.headline === 'string' ? profile.data.headline : 'Cyber Data Analytics · Data Science'}</p>
                 </div>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-400/10 dark:text-indigo-300">
                   <User size={21} />
@@ -92,7 +96,7 @@ export default function About() {
               </div>
               <div className="mt-3 flex items-center gap-2 px-2 pb-2 text-sm text-gray-500 dark:text-gray-400">
                 <MapPin size={16} className="text-indigo-500 dark:text-indigo-300" />
-                Addis Ababa, Ethiopia
+                {profileLocation}
               </div>
             </motion.div>
           </motion.div>
@@ -110,11 +114,7 @@ export default function About() {
                 My professional background
               </h2>
               <p className="mt-4 text-base leading-relaxed text-gray-600 dark:text-gray-300 sm:text-lg">
-                Since 2022, I have held cyber data analytics and data warehouse and analytics
-                roles at Wegagen Bank S.C. Earlier, from 2018 to 2022, I worked at the
-                Information Network Security Administration (INSA) in application software
-                development and database and data warehousing. This experience connects data
-                analysis with the systems and platforms behind it.
+                {profileSummary || 'My professional experience connects data analysis with the systems and platforms behind it.'}
               </p>
             </motion.div>
 
@@ -171,6 +171,7 @@ export default function About() {
           </motion.a>
         </motion.section>
       </div>
+
     </div>
   );
 }

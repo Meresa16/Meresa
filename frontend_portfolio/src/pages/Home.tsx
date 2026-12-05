@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowRight, BarChart3, Database, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { usePortfolioProfile } from '../hooks/usePortfolioProfile';
 
 const roles = ['Cyber Data Analyst', 'Data Scientist', 'Data Engineer'];
 
 export default function Home() {
   const [roleIndex, setRoleIndex] = useState(0);
+  const profile = usePortfolioProfile();
+  const displayName = profile?.title || 'Meresa Gidey';
+  const displayHeadline = typeof profile?.data.headline === 'string' ? profile.data.headline : '';
+  const displaySummary = typeof profile?.data.summary === 'string' ? profile.data.summary : '';
   const prefersReducedMotion = useReducedMotion();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -117,25 +122,25 @@ export default function Home() {
             transition={{ delay: 0.25, duration: 0.7 }}
             className="max-w-4xl text-5xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl"
           >
-            Hello, I&apos;m <span className="text-indigo-300">Meresa Gidey.</span>
+            Hello, I&apos;m <span className="text-indigo-300">{displayName}.</span>
           </motion.h1>
 
           <p
-            aria-label="I am a Cyber Data Analyst, Data Scientist, and Data Engineer"
+            aria-label={displayHeadline || "I am a Cyber Data Analyst, Data Scientist, and Data Engineer"}
             className="mt-5 flex min-h-12 items-center text-xl font-semibold text-slate-100 sm:text-2xl"
           >
             <span aria-hidden="true" className="mr-2 text-indigo-300">I am a</span>
             <span aria-hidden="true" className="relative inline-grid min-w-[12rem] overflow-hidden sm:min-w-[15rem]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
-                  key={roles[roleIndex]}
+                  key={displayHeadline || roles[roleIndex]}
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 12, filter: 'blur(4px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   exit={prefersReducedMotion ? undefined : { opacity: 0, y: -12, filter: 'blur(4px)' }}
                   transition={{ duration: 0.35, ease: 'easeOut' }}
                   className="col-start-1 row-start-1 whitespace-nowrap text-indigo-200"
                 >
-                  {roles[roleIndex]}
+                  {displayHeadline || roles[roleIndex]}
                 </motion.span>
               </AnimatePresence>
             </span>
@@ -155,10 +160,9 @@ export default function Home() {
             transition={{ delay: 0.4, duration: 0.65 }}
             className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-200 sm:text-xl"
           >
-            I design data pipelines, analytics, and software that turn complex information
-            into useful insights and practical decisions.
+            {displaySummary || 'I design data pipelines, analytics, and software that turn complex information into useful insights and practical decisions.'}
           </motion.p>
-          <p className="mt-4 text-sm text-slate-300">Addis Ababa, Ethiopia</p>
+          <p className="mt-4 text-sm text-slate-300">{typeof profile?.data.location === 'string' ? profile.data.location : 'Addis Ababa, Ethiopia'}</p>
 
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}

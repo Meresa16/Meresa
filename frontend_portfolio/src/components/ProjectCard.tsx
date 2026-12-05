@@ -3,7 +3,10 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Globe, Github, Building2, Calendar, Maximize } from 'lucide-react';
-import { Project } from '../pages/Projects'; 
+type Project = {
+  title: string; company: string; year: string; type: string; description: string;
+  techStack: string[]; imageUrl: string; sourceUrl: string; liveUrl: string | null;
+};
 
 // New Interface for the Card Props
 interface ProjectCardProps {

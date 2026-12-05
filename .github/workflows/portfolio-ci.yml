@@ -1,0 +1,35 @@
+name: Portfolio CI
+
+on:
+  push:
+    branches:
+      - main
+      - feature/dynamic-cv-management
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  frontend:
+    name: Typecheck, test, lint and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend_portfolio
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: ESLint
+        run: npm run lint
+      - name: Production build
+        run: npm run build
