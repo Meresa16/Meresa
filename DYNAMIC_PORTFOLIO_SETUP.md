@@ -15,8 +15,8 @@ set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"ad
 where email = 'YOUR_ADMIN_EMAIL';
 ```
 
-5. Copy the project URL and anon/publishable key into `frontend_portfolio/.env.local` using the names in `.env.example`.
-6. Add the same two variables to the Vercel project for Production and Preview, then redeploy.
+6. Copy the project URL and anon/publishable key into `frontend_portfolio/.env.local` using the names in `.env.example`.
+7. Add the same two variables to the Vercel project for Production and Preview, then redeploy.
 
 The anon/publishable key is intended for browser use. Never put a service-role key, database password, or admin credential in any `VITE_*` variable.
 
@@ -52,6 +52,6 @@ A certification record should distinguish formal certifications from training us
 
 - This repository's Vercel deployment currently rewrites SPA routes to `index.html`; the new `/admin` route is a client-side route.
 - Supabase is a required external service. The repository branch cannot provision the project or set Vercel secrets on your behalf.
-- The migration creates a private media bucket with admin-only upload/read/delete policies. Upload UI and signed-download workflows should be completed before storing private certificate files.
-- The generic admin editor currently stores section data as validated JSON. A follow-up UI pass should replace this with field-specific forms once the final field vocabulary and imported CV records are reviewed.
+- The migration creates a publicly readable media bucket with administrator-only upload and delete policies. Only upload files that are intended to be publicly visible on the portfolio.
+- The admin editor currently provides reusable section management with a validated JSON details editor, publication toggle, ordering, title search, and media upload. The JSON editor keeps optional section-specific fields flexible; field-specific guided forms and richer search/filter controls remain a follow-up improvement.
 - CV output can be printed to PDF by the browser after a dedicated CV preview is connected to the published records. Do not treat a static PDF as synchronized with the database.
