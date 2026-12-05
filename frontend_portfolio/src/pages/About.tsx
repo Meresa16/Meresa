@@ -36,7 +36,7 @@ export default function About() {
   const profile = usePortfolioProfile();
   const profileSummary = typeof profile?.data.summary === 'string' ? profile.data.summary : '';
   const profilePhoto = typeof profile?.data.photoUrl === 'string' ? profile.data.photoUrl : '/profile.jpg';
-  const profileLocation = typeof profile?.data.location === 'string' ? profile.data.location : '{profileLocation}';
+  const profileLocation = typeof profile?.data.location === 'string' ? profile.data.location : 'Addis Ababa, Ethiopia';
 
   return (
     <div className="relative isolate min-h-screen overflow-hidden bg-gradient-to-br from-slate-50 via-indigo-50/70 to-cyan-50/60 px-6 py-24 dark:from-gray-950 dark:via-slate-900 dark:to-indigo-950">
@@ -89,7 +89,7 @@ export default function About() {
               <div className="flex items-center justify-between gap-4 px-2 pb-1 pt-5">
                 <div>
                   <p className="text-lg font-bold text-gray-900 dark:text-white">{profile?.title || 'Meresa Gidey'}</p>
-                  <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Cyber Data Analytics · Data Science</p>
+                  <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">{typeof profile?.data.headline === 'string' ? profile.data.headline : 'Cyber Data Analytics · Data Science'}</p>
                 </div>
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-400/10 dark:text-indigo-300">
                   <User size={21} />
@@ -97,7 +97,7 @@ export default function About() {
               </div>
               <div className="mt-3 flex items-center gap-2 px-2 pb-2 text-sm text-gray-500 dark:text-gray-400">
                 <MapPin size={16} className="text-indigo-500 dark:text-indigo-300" />
-                Addis Ababa, Ethiopia
+                {profileLocation}
               </div>
             </motion.div>
           </motion.div>
