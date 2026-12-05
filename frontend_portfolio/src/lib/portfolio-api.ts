@@ -1,0 +1,108 @@
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+
+export type PortfolioSection =
+  | 'profile' | 'experience' | 'education' | 'certification'
+  | 'skill_category' | 'skill' | 'project' | 'language' | 'award' | 'publication';
+
+export interface PortfolioRecord {
+  id: string;
+  section: PortfolioSection;
+  title: string;
+  data: Record<string, unknown>;
+  is_published: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+const tokenKey = 'portfolio-admin-session';
+
+function config() {
+  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    throw new Error('Portfolio database is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+  }
+  return { url: SUPABASE_URL.replace(/\/$/, ''), key: SUPABASE_ANON_KEY };
+}
+
+function accessToken() {
+  return sessionStorage.getItem(tokenKey);
+}
+
+async function request<T>(path: string, init: RequestInit = {}, authenticated = false): Promise<T> {
+  const { url, key } = config();
+  const token = authenticated ? accessToken() : null;
+  const response = await fetch(`${url}${path}`, {
+    ...init,
+    headers: {
+      apikey: key,
+      Authorization: `Bearer ${token || key}`,
+      'Content-Type': 'application/json',
+      ...(init.headers || {}),
+    },
+  });
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.message || body.msg || body.error_description || `Request failed (${response.status})`);
+  }
+  if (response.status === 204) return undefined as T;
+  return response.json() as Promise<T>;
+}
+
+export const portfolioApi = {
+  configured: Boolean(SUPABASE_URL && SUPABASE_ANON_KEY),
+  async publicList(section: PortfolioSection) {
+    return request<PortfolioRecord[]>(
+      `/rest/v1/portfolio_content?select=*&section=eq.${encodeURIComponent(section)}&is_published=eq.true&order=sort_order.asc,created_at.desc`,
+    );
+  },
+  async login(email: string, password: string) {
+    const result = await request<{ access_token: string; refresh_token: string; user: { email?: string } }>(
+      '/auth/v1/token?grant_type=password',
+      { method: 'POST', body: JSON.stringify({ email, password }) },
+    );
+    sessionStorage.setItem(tokenKey, result.access_token);
+    return result.user;
+  },
+  logout() {
+    const token = accessToken();
+    sessionStorage.removeItem(tokenKey);
+    if (token && SUPABASE_URL && SUPABASE_ANON_KEY) {
+      void fetch(`${SUPABASE_URL.replace(/\/$/, '')}/auth/v1/logout`, {
+        method: 'POST',
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` },
+      });
+    }
+  },
+  isAuthenticated() {
+    return Boolean(accessToken());
+  },
+  async adminList(section: PortfolioSection) {
+    return request<PortfolioRecord[]>(
+      `/rest/v1/portfolio_content?select=*&section=eq.${encodeURIComponent(section)}&order=sort_order.asc,created_at.desc`,
+      {}, true,
+    );
+  },
+  async save(record: Partial<PortfolioRecord> & { section: PortfolioSection; title: string; data: Record<string, unknown> }) {
+    const isNew = !record.id;
+    return request<PortfolioRecord[]>(
+      `/rest/v1/portfolio_content${isNew ? '' : `?id=eq.${record.id}`}`,
+      {
+        method: isNew ? 'POST' : 'PATCH',
+        headers: { Prefer: 'return=representation' },
+        body: JSON.stringify(record),
+      }, true,
+    );
+  },
+  async remove(id: string) {
+    await request<void>(`/rest/v1/portfolio_content?id=eq.${id}`, { method: 'DELETE' }, true);
+  },
+};
+
+export function parseRecordData(value: string): Record<string, unknown> {
+  const parsed: unknown = JSON.parse(value);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Record details must be a JSON object.');
+  }
+  return parsed as Record<string, unknown>;
+}
