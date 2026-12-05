@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { LogOut, Plus, Save, Trash2, RefreshCw, ShieldCheck, Upload } from 'lucide-react';
+import { LogOut, Plus, Save, Trash2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { portfolioApi, PortfolioRecord, PortfolioSection } from '../lib/portfolio-api';
 
 type Field = { key: string; label: string; kind?: 'text' | 'textarea' | 'list' | 'url' | 'date'; hint?: string };
@@ -89,6 +89,7 @@ function normalizeData(section: PortfolioSection, values: Record<string, string>
       ? value.split(/[,\n]/).map(item => item.trim()).filter(Boolean)
       : value;
   }
+  if (values.mediaUrl?.trim()) result.mediaUrl = values.mediaUrl.trim();
   return result;
 }
 
