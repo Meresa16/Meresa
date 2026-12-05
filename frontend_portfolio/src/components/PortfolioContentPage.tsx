@@ -32,12 +32,12 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
     let active = true;
     if (!portfolioApi.configured) return;
     setFailed(false);
-    Promise.all(sectionKey.split('|').map(section => portfolioApi.publicList(section as PortfolioSection)))
-      .then(groups => { if(active) setRecords(groups.flat().sort((a,b)=>a.sort_order-b.sort_order)); })
+    portfolioApi.publicListMany(sections)
+      .then(items => { if(active) setRecords(items.sort((a,b)=>a.sort_order-b.sort_order)); })
       .catch(() => { if(active) { setFailed(true); setRecords([]); } })
       .finally(() => { if(active) setLoading(false); });
     return () => { active = false; };
-  }, [sectionKey, fallback]);
+  }, [sectionKey]);
   const grouped = useMemo(() => records.reduce<Record<string,PortfolioRecord[]>>((acc,record) => {
     (acc[record.section] ||= []).push(record); return acc;
   },{}),[records]);
@@ -74,7 +74,7 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
                 </p> : null}
                 {media && (isSafeExternalUrl(media) || mediaIsLocal) && (mediaIsPdf
                   ? <a href={media} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 underline dark:text-indigo-300"><FileText size={16}/> View attachment</a>
-                  : <a href={media} target="_blank" rel="noopener noreferrer"><img src={media} alt={record.title} loading="lazy" className="mt-4 max-h-64 w-full rounded-xl object-cover"/></a>)}
+                  : <a href={media} target="_blank" rel="noopener noreferrer"><img src={media} alt={record.title} loading="lazy" decoding="async" className="mt-4 max-h-64 w-full rounded-xl object-cover"/></a>)}
                 <dl className="mt-4 space-y-3">
                   {Object.entries(record.data).filter(([key,value]) => !isMediaKey(key) && value !== null && value !== undefined && value !== '').map(([key,value]) => {
                     const label = labelMap[key] || key.replace(/([A-Z])/g,' $1').replace(/^./,s=>s.toUpperCase());
