@@ -8,7 +8,7 @@ The repository's existing Node and Python services are for the crypto/BigQuery f
 2. Open the SQL Editor and run `supabase/migrations/202612050001_dynamic_portfolio.sql`.
 3. Run `supabase/seed/202612050001_portfolio_seed.sql` to import the current portfolio starter records. Review each imported record in `/admin` before relying on it.
 4. In Authentication, create the administrator user with a strong password.
-4. Set that user's **app_metadata** role to `admin` using a trusted server-side/admin operation. Do not set the role in user-editable metadata. Example using the Supabase dashboard SQL editor:
+5. Set that user's **app_metadata** role to `admin` using a trusted server-side/admin operation. Do not set the role in user-editable metadata. Example using the Supabase dashboard SQL editor:
 
 ```sql
 update auth.users
@@ -16,8 +16,8 @@ set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"ad
 where email = 'YOUR_ADMIN_EMAIL';
 ```
 
-5. Copy the project URL and anon/publishable key into `frontend_portfolio/.env.local` using the names in `.env.example`.
-6. Add the same two variables to the Vercel project for Production and Preview, then redeploy.
+6. Copy the project URL and anon/publishable key into `frontend_portfolio/.env.local` using the names in `.env.example`.
+7. Add the same two variables to the Vercel project for Production and Preview, then redeploy.
 
 The anon/publishable key is intended for browser use. Never put a service-role key, database password, or admin credential in any `VITE_*` variable.
 
