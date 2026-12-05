@@ -2,11 +2,16 @@ import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 import { ArrowDown, ArrowRight, BarChart3, Database, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { usePortfolioProfile } from '../hooks/usePortfolioProfile';
 
 const roles = ['Cyber Data Analyst', 'Data Scientist', 'Data Engineer'];
 
 export default function Home() {
   const [roleIndex, setRoleIndex] = useState(0);
+  const profile = usePortfolioProfile();
+  const displayName = profile?.title || 'Meresa Gidey';
+  const displayHeadline = typeof profile?.data.headline === 'string' ? profile.data.headline : ''; 
+  const displaySummary = typeof profile?.data.summary === 'string' ? profile.data.summary : '';
   const prefersReducedMotion = useReducedMotion();
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
@@ -117,7 +122,7 @@ export default function Home() {
             transition={{ delay: 0.25, duration: 0.7 }}
             className="max-w-4xl text-5xl font-bold leading-tight tracking-tight sm:text-6xl lg:text-7xl"
           >
-            Hello, I&apos;m <span className="text-indigo-300">Meresa Gidey.</span>
+            Hello, I&apos;m <span className="text-indigo-300">{displayName}.</span>
           </motion.h1>
 
           <p
@@ -158,7 +163,7 @@ export default function Home() {
             I design data pipelines, analytics, and software that turn complex information
             into useful insights and practical decisions.
           </motion.p>
-          <p className="mt-4 text-sm text-slate-300">Addis Ababa, Ethiopia</p>
+          <p className="mt-4 text-sm text-slate-300">{typeof profile?.data.location === 'string' ? profile.data.location : 'Addis Ababa, Ethiopia'}</p>
 
           <motion.div
             initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
