@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download, FileText, Printer } from 'lucide-react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { portfolioApi, PortfolioRecord, PortfolioSection } from '../lib/portfolio-api';
 
 const cvSections: PortfolioSection[] = ['profile', 'experience', 'education', 'certification', 'skill_category', 'skill'];
@@ -38,7 +37,6 @@ export default function Resume() {
   const [records, setRecords] = useState<PortfolioRecord[]>([]);
   const [loading, setLoading] = useState(portfolioApi.configured);
   const [error, setError] = useState(portfolioApi.configured ? '' : 'The dynamic CV is not configured yet. The portfolio administrator must connect the database and publish CV records.');
-  const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     let active = true;
@@ -84,7 +82,7 @@ export default function Resume() {
         @media print {
           html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
           body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-          header, footer, nav, .cv-controls { display: none !important; }
+          #root > div > header, #root > div > footer, #root nav, .cv-controls { display: none !important; }
           main { min-height: 0 !important; padding: 0 !important; background: #fff !important; }
           .cv-page { width: 210mm; height: 297mm; min-height: 0; max-width: none; margin: 0; padding: 12mm 14mm; box-shadow: none; overflow: hidden; page-break-after: always; break-after: page; }
           .cv-page:last-of-type { page-break-after: auto; break-after: auto; }
