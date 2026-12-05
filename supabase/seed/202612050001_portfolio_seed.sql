@@ -1,61 +1,47 @@
--- Idempotent starter content based on the existing public portfolio and user-confirmed career details.
--- Unverified employment/education dates are intentionally omitted. Review all entries in /admin before publication.
-insert into public.portfolio_content (section, title, data, is_published, sort_order)
-select 'profile', 'Meresa Gidey', jsonb_build_object(
-  'headline', 'Cyber Data Analyst and System Administration Officer I',
-  'summary', 'Data Science and Information Systems professional with experience in banking technology, enterprise fraud management, data analytics, data warehousing, cybersecurity and software development.',
-  'location', 'Addis Ababa, Ethiopia',
-  'photoUrl', '/profile.jpg'
-), true, 0
-where not exists (select 1 from public.portfolio_content where section = 'profile');
+-- Seed the complete CV dataset using the same idempotent upsert logic as migration 202612050002.
+-- Complete dynamic CV content. Safe to re-run: updates matching section/title rows and inserts missing rows.
+create temporary table cv_seed(section text,title text,data jsonb,sort_order integer) on commit drop;
+insert into cv_seed(section,title,data,sort_order) values
+('profile','Meresa Gidey','{"headline":"Cyber Data Analyst | Data Analytics | Data Engineering | Software Development","summary":"Data Science and Information Systems professional with over eight years of experience in banking technology, cybersecurity, data analytics, data warehousing, and software development. Currently serving as a Cyber Data Analyst and System Administration Officer I at Wegagen Bank, specializing in Enterprise Fraud Management, banking data integration, system administration, and fraud analysis. Previously worked in data warehousing and application development at Wegagen Bank and INSA. Holds an MSc in Data Science and a BSc in Information Systems, with technical expertise in SQL, Python, business intelligence, data engineering, and enterprise systems.","email":"meresagidey0938@gmail.com","phone":"+251 938 140 959","location":"Addis Ababa, Ethiopia","website":"https://meresa.vercel.app","githubUrl":"https://github.com/Meresa16","photoUrl":"/profile.jpg"}'::jsonb,0),
+('experience','Cyber Data Analyst and System Administration Officer I','{"role":"Cyber Data Analyst and System Administration Officer I","organization":"Wegagen Bank S.C.","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","startDate":"2025-01","endDate":"Present","current":true,"description":"Support Enterprise Fraud Management data integration, platform administration, system monitoring, and fraud analysis operations.","responsibilities":["Monitor and support EFM data integration from core banking, digital banking channels, and card systems.","Monitor API-based integrations for digital channels and batch-processing pipelines for high-volume core banking data.","Monitor data arrival and processing status; investigate integration issues using logs, metadata, and SQL analysis.","Manage EFM user lifecycle, access rights, roles, and privileges for branch and head-office users.","Support fraud analysis through transaction monitoring, alert investigation, and review of suspicious transaction patterns."],"technologies":["SQL","PL/SQL","REST APIs","Batch data pipelines","Enterprise Fraud Management"]}'::jsonb,1),
+('experience','Data Warehouse and Analytics Officer II','{"role":"Data Warehouse and Analytics Officer II","organization":"Wegagen Bank S.C.","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","startDate":"2022-12-26","endDate":"2024-12-31","current":false,"description":"Supported enterprise data warehousing, ETL development, business intelligence, and management reporting.","responsibilities":["Developed and maintained enterprise data warehouse structures and dimensional data models.","Worked on ETL workflows to extract, transform, validate, and load data from multiple sources.","Developed analytical dashboards and management reports using Oracle BI.","Developed and optimized SQL queries using Oracle SQL Developer.","Translated business reporting requirements into analytical solutions for management decision-making."],"technologies":["Oracle BI","Oracle SQL Developer","SQL","PL/SQL","ETL","Data Warehousing"]}'::jsonb,2),
+('experience','Application Software Developer','{"role":"Application Software Developer","organization":"Information Network Security Administration (INSA)","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","startDate":"2019-12-22","endDate":"2022-12-24","current":false,"description":"Contributed to application development and implementation across the software development lifecycle.","responsibilities":["Participated in project planning, requirements analysis, and solution design.","Developed, implemented, and tested application features and backend components.","Worked with REST APIs, database design, and application integration.","Prepared technical documentation and supported system deployment.","Supported application monitoring, troubleshooting, and maintenance after deployment."],"technologies":["Application Development","REST APIs","Relational Databases","JavaScript","Python"]}'::jsonb,3),
+('experience','Database and Data Warehouse Developer','{"role":"Database and Data Warehouse Developer","organization":"Information Network Security Administration (INSA)","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","startDate":"2019-02-22","endDate":"2019-12-21","current":false,"description":"Supported database development, administration, and data warehouse implementation.","responsibilities":["Supported database development, administration, and data warehouse implementation.","Developed database queries and reporting solutions.","Supported data validation, consistency, and database maintenance.","Assisted with database backup, recovery, and performance-related activities."],"technologies":["SQL","Database Administration","Data Warehousing","Reporting"]}'::jsonb,4),
+('experience','Trainee','{"role":"Trainee","organization":"Information Network Security Administration (INSA)","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","startDate":"2018-02-22","endDate":"2019-02-21","current":false,"description":"Gained practical experience in software development, database technologies, and DevOps practices.","responsibilities":["Gained practical experience in software development, database technologies, and DevOps practices.","Worked with Docker, Git, Kafka, Node.js, Flutter, and SQL databases.","Supported API documentation using Swagger.","Developed familiarity with CI/CD workflows and collaborative software development."],"technologies":["Docker","Git","Apache Kafka","Node.js","Flutter","SQL","Swagger","CI/CD"]}'::jsonb,5),
+('education','MSc in Data Science','{"degree":"Master of Science (MSc) in Data Science","institution":"Emerald International College","location":"Addis Ababa, Ethiopia","startDate":"2023","endDate":"2025","grade":"3.7/4.0","level":"Graduate degree"}'::jsonb,1),
+('education','BSc in Information Systems','{"degree":"Bachelor of Science (BSc) in Information Systems","institution":"Mekelle University","location":"Ethiopia","startDate":"2013","endDate":"2017","level":"Undergraduate degree"}'::jsonb,2),
+('certification','Data Analysis Fundamentals Nanodegree','{"issuer":"Udacity","credentialType":"Nanodegree / professional learning","verificationUrl":"https://learn.udacity.com/view-certificate/nd002-gc-251"}'::jsonb,1),
+('certification','Power BI Certificate of Achievement','{"issuer":"365 Data Science","credentialType":"Course certificate","verificationUrl":"https://learn.365financialanalyst.com/certificates/CC-37AF3DC2A1/"}'::jsonb,2),
+('certification','Introduction to Data and Data Science','{"issuer":"365 Data Science","credentialType":"Course certificate","verificationUrl":"https://learn.365datascience.com/c/30fbcfc48a"}'::jsonb,3),
+('certification','Introduction to Data Science','{"issuer":"Cisco Networking Academy","credentialType":"Course certificate","verificationUrl":"https://www.credly.com/badges/5d708d94-ebe4-4bba-89fc-8f6516142140/public_url"}'::jsonb,4),
+('certification','SQL Certificate of Completion','{"issuer":"365 Data Science","credentialType":"Course certificate","verificationUrl":"https://learn.365datascience.com/c/bfb4a3ec89"}'::jsonb,5),
+('certification','CCNA: Introduction to Networks','{"issuer":"Cisco Networking Academy","credentialType":"Professional training"}'::jsonb,6),
+('certification','CCNA: Switching, Routing and Wireless Essentials','{"issuer":"Cisco Networking Academy","credentialType":"Professional training"}'::jsonb,7),
+('certification','Apache Spark 4 Associate Developer Training','{"issuer":"Udemy","credentialType":"Professional training","description":"Training course; not represented as an official Databricks certification."}'::jsonb,8),
+('certification','CompTIA CySA+ Training','{"issuer":"Apptech IT Solutions P.L.C.","credentialType":"Professional training","description":"Training; formal certification status not asserted."}'::jsonb,9),
+('certification','Data Science Training','{"issuer":"Emerald International College","credentialType":"Professional training"}'::jsonb,10),
+('certification','Advanced MySQL Training','{"issuer":"Not specified","credentialType":"Professional training","description":"Listed as training pending confirmation of formal credential issuer."}'::jsonb,11),
+('skill_category','Data Analytics and Business Intelligence','{"description":"Analyze data and communicate findings through dashboards and reporting.","skills":["SQL","PL/SQL","Oracle BI","Power BI","Metabase","Microsoft Excel","Exploratory Data Analysis","Statistical Analysis","Management Reporting"]}'::jsonb,1),
+('skill_category','Data Engineering and Warehousing','{"description":"Build and support data integration, transformation, and analytical data platforms.","skills":["ETL/ELT","Data Integration","Data Transformation","Data Warehousing","Dimensional Modeling","Star Schemas","Apache Spark","Apache Kafka","Apache NiFi"]}'::jsonb,2),
+('skill_category','Programming and Databases','{"description":"Develop applications, APIs, and database-backed solutions.","skills":["Python","SQL","PL/SQL","JavaScript","Node.js","Express.js","Next.js","Oracle","PostgreSQL","MySQL","MongoDB","REST APIs"]}'::jsonb,3),
+('skill_category','Data Science and Machine Learning','{"description":"Apply analytical and machine-learning methods across the data science lifecycle.","skills":["Data Preprocessing","Feature Engineering","Statistical Modeling","Supervised Learning","Unsupervised Learning","Scikit-learn","TensorFlow","Model Evaluation"]}'::jsonb,4),
+('skill_category','Cybersecurity and Enterprise Systems','{"description":"Support enterprise fraud monitoring, banking data integrations, and secure system administration.","skills":["Enterprise Fraud Management","Transaction Monitoring","Fraud Alert Analysis","Banking Data Integration","API Monitoring","System Administration","User Access Management","Privilege Management"]}'::jsonb,5),
+('skill_category','Development and DevOps','{"description":"Use modern development and delivery tools for collaborative software development.","skills":["Docker","Git","Swagger","CI/CD"]}'::jsonb,6),
+('project','Financial Fraud Monitoring and EFM Data Integration','{"organization":"Wegagen Bank S.C.","category":"Enterprise Fraud Management","description":"Support enterprise fraud monitoring through data integration from core banking, digital channels, and card systems; monitor processing pipelines and assist alert investigation.","technologies":["SQL","PL/SQL","REST APIs","Batch Processing","Enterprise Fraud Management","Transaction Monitoring"]}'::jsonb,1),
+('project','Application Lifecycle Management System','{"organization":"INSA","category":"Software Development","description":"Contributed to application lifecycle management software development and implementation.","technologies":["Express.js","Next.js","MongoDB","Docker","Git"],"liveUrl":"https://task-mogndb.vercel.app/login"}'::jsonb,2),
+('language','English','{"proficiency":"Professional working proficiency"}'::jsonb,1),
+('language','Amharic','{"proficiency":"Language"}'::jsonb,2),
+('language','Tigrinya','{"proficiency":"Language"}'::jsonb,3);
 
-insert into public.portfolio_content (section, title, data, is_published, sort_order)
-select 'experience', seed.title, seed.data, true, seed.position
-from (values
-  ('Cyber Data Analyst and System Administration Officer I',
-   '{"organization":"Wegagen Bank S.C.","position":"Cyber Data Analyst and System Administration Officer I","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","current":true,"description":"Supports enterprise fraud management data integration, platform administration and fraud analysis operations.","responsibilities":["Monitor data integration into Enterprise Fraud Management from core banking, digital channels and card systems","Monitor API-based digital-channel feeds and batch data pipelines for large core-banking datasets","Monitor data arrival and investigate integration or processing failures","Manage EFM user lifecycle, access and privileges for branch and head-office users","Support fraud analysis and operational investigation"],"technologies":["SQL","APIs","Batch data pipelines","Enterprise Fraud Management"]}'::jsonb, 1),
-  ('Data Warehouse and Analytics Officer',
-   '{"organization":"Wegagen Bank S.C.","position":"Data Warehouse and Analytics Officer","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","current":false,"description":"Worked on data warehousing, analytics, reporting and business intelligence.","responsibilities":["Developed and maintained data warehouse structures","Built ETL workflows to integrate and prepare data","Created dashboards and reports using Oracle BI and SQL","Translated reporting requirements into analytical outputs"],"technologies":["Oracle BI","Oracle SQL Developer","SQL","ETL"]}'::jsonb, 2),
-  ('Application Software Developer',
-   '{"organization":"Information Network Security Administration (INSA)","position":"Application Software Developer","employmentType":"Full-time","location":"Addis Ababa, Ethiopia","startDate":"2019-12-22","endDate":"2022-12-24","current":false,"description":"Contributed to application development across the software development lifecycle.","responsibilities":["Participated in planning, requirements analysis and solution design","Implemented and tested application features","Prepared technical documentation and supported deployment","Supported monitoring and maintenance after deployment"],"technologies":["Python","JavaScript","MongoDB"]}'::jsonb, 3)
-) as seed(title,data,position)
-where not exists (select 1 from public.portfolio_content where section = 'experience');
+update public.portfolio_content as p
+set data=s.data, sort_order=s.sort_order, is_published=true, updated_at=now()
+from cv_seed as s
+where p.section=s.section and p.title=s.title;
 
-insert into public.portfolio_content (section, title, data, is_published, sort_order)
-select 'education', seed.title, seed.data, true, seed.position
-from (values
-  ('MSc in Data Science', '{"degree":"MSc in Data Science","institution":"Emerald International College","level":"Graduate degree","grade":"3.7/4.0"}'::jsonb, 1),
-  ('BSc in Information Systems', '{"degree":"BSc in Information Systems","institution":"Mekelle University","level":"Undergraduate degree"}'::jsonb, 2)
-) as seed(title,data,position)
-where not exists (select 1 from public.portfolio_content where section = 'education');
-
-insert into public.portfolio_content (section, title, data, is_published, sort_order)
-select 'certification', seed.title, seed.data, true, seed.position
-from (values
-  ('Cybersecurity Analyst Training', '{"issuer":"Apptech Learning Center","credentialType":"training"}'::jsonb, 1),
-  ('Data Analysis Fundamentals', '{"issuer":"Udacity","credentialType":"course","verificationUrl":"https://learn.udacity.com/view-certificate/nd002-gc-251"}'::jsonb, 2),
-  ('Power BI Certificate of Achievement', '{"issuer":"365 Data Science","credentialType":"course","verificationUrl":"https://learn.365financialanalyst.com/certificates/CC-37AF3DC2A1/"}'::jsonb, 3),
-  ('Introduction to Data & Data Science', '{"issuer":"365 Data Science","credentialType":"course","verificationUrl":"https://learn.365datascience.com/c/30fbcfc48a"}'::jsonb, 4),
-  ('Introduction to Data Science', '{"issuer":"Cisco Networking Academy","credentialType":"course","verificationUrl":"https://www.credly.com/badges/5d708d94-ebe4-4bba-89fc-8f6516142140/public_url"}'::jsonb, 5),
-  ('SQL Certificate of Completion', '{"issuer":"365 Data Science","credentialType":"course","verificationUrl":"https://learn.365datascience.com/c/bfb4a3ec89"}'::jsonb, 6),
-  ('Short-term Training on Data Science', '{"issuer":"Emerald International College","credentialType":"training"}'::jsonb, 7)
-) as seed(title,data,position)
-where not exists (select 1 from public.portfolio_content where section = 'certification');
-
-insert into public.portfolio_content (section, title, data, is_published, sort_order)
-select 'skill_category', seed.title, seed.data, true, seed.position
-from (values
-  ('Data Analytics & BI', '{"description":"Query, explore, and communicate data for decision-making.","skills":["SQL","Excel","Power BI"]}'::jsonb, 1),
-  ('Data Engineering', '{"description":"Build and support data workflows, platforms, and storage.","skills":["ETL Pipelines","Data Warehousing","Apache Spark","Apache Kafka","Apache NiFi","Oracle","MongoDB"]}'::jsonb, 2),
-  ('Data Science & Machine Learning', '{"description":"Use statistical and machine-learning methods to explore patterns and predictions.","skills":["TensorFlow","Scikit-learn","Predictive Modeling"]}'::jsonb, 3),
-  ('Programming & Delivery', '{"description":"Develop applications and support reliable software delivery.","skills":["Python","Java","JavaScript","Docker","Git"]}'::jsonb, 4)
-) as seed(title,data,position)
-where not exists (select 1 from public.portfolio_content where section = 'skill_category');
-
-insert into public.portfolio_content (section, title, data, is_published, sort_order)
-select 'project', seed.title, seed.data, true, seed.position
-from (values
-  ('Financial Fraud Detection & Monitoring', '{"organization":"Wegagen Bank S.C.","category":"Data Analytics","description":"Supports fraud monitoring through configured scenario rules, alert analysis and statistical review of potential financial fraud risks.","technologies":["SQL","Statistical Analysis"]}'::jsonb, 1),
-  ('App Lifecycle Management System', '{"organization":"INSA","category":"Software Development","description":"Contributed to application lifecycle management software development.","technologies":["Express.js","Next.js","MongoDB","Docker","Git"],"liveUrl":"https://task-mogndb.vercel.app/login"}'::jsonb, 2)
-) as seed(title,data,position)
-where not exists (select 1 from public.portfolio_content where section = 'project');
+insert into public.portfolio_content(section,title,data,is_published,sort_order)
+select s.section,s.title,s.data,true,s.sort_order
+from cv_seed s
+where not exists (
+  select 1 from public.portfolio_content p
+  where p.section=s.section and p.title=s.title
+);
