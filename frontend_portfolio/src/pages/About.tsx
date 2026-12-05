@@ -59,8 +59,7 @@ export default function About() {
             About {profile?.title || 'Meresa Gidey'}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-gray-600 dark:text-gray-300">
-            I am a data professional with 8+ years of experience across cyber data analytics,
-            data warehousing, business intelligence, and software development.
+            {profileSummary || 'I am a data professional with experience across cyber data analytics, data warehousing, business intelligence, and software development.'}
           </p>
         </motion.header>
 
@@ -115,11 +114,7 @@ export default function About() {
                 My professional background
               </h2>
               <p className="mt-4 text-base leading-relaxed text-gray-600 dark:text-gray-300 sm:text-lg">
-                Since 2022, I have held cyber data analytics and data warehouse and analytics
-                roles at Wegagen Bank S.C. Earlier, from 2018 to 2022, I worked at the
-                Information Network Security Administration (INSA) in application software
-                development and database and data warehousing. This experience connects data
-                analysis with the systems and platforms behind it.
+                {profileSummary || 'My professional experience connects data analysis with the systems and platforms behind it.'}
               </p>
             </motion.div>
 
