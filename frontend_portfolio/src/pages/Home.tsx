@@ -126,7 +126,7 @@ export default function Home() {
           </motion.h1>
 
           <p
-            aria-label="{displayHeadline || '{displayHeadline || 'I am a Cyber Data Analyst, Data Scientist, and Data Engineer'}'}"
+            aria-label={displayHeadline || "I am a Cyber Data Analyst, Data Scientist, and Data Engineer"}
             className="mt-5 flex min-h-12 items-center text-xl font-semibold text-slate-100 sm:text-2xl"
           >
             <span aria-hidden="true" className="mr-2 text-indigo-300">I am a</span>
