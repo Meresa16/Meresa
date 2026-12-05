@@ -23,16 +23,16 @@ function displayValue(value: unknown): string {
 export default function PublishedContent({ section, heading }: { section: PortfolioSection | PortfolioSection[]; heading?: string }) {
   const [records, setRecords] = useState<PortfolioRecord[]>([]);
   const [failed, setFailed] = useState(false);
-  const sections = Array.isArray(section) ? section : [section];
+  const sectionKey = Array.isArray(section) ? section.join('|') : section;
 
   useEffect(() => {
     if (!portfolioApi.configured) return;
     let active = true;
-    Promise.all(sections.map(item => portfolioApi.publicList(item)))
+    Promise.all(sectionKey.split('|').map(item => portfolioApi.publicList(item as PortfolioSection)))
       .then(groups => { if (active) setRecords(groups.flat().sort((a,b) => a.sort_order - b.sort_order)); })
       .catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
-  }, [sections.join('|')]);
+  }, [sectionKey]);
 
   if (failed || !records.length) return null;
 
