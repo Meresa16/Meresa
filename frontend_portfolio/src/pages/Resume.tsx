@@ -22,17 +22,13 @@ function list(record: PortfolioRecord, key: string): string[] {
 export default function Resume() {
   const [records, setRecords] = useState<PortfolioRecord[]>([]);
   const [format, setFormat] = useState<'full' | 'concise'>('full');
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(portfolioApi.configured);
+  const [error, setError] = useState(portfolioApi.configured ? '' : 'The dynamic CV is not configured yet. The portfolio administrator must connect the database and publish CV records.');
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     let active = true;
-    if (!portfolioApi.configured) {
-      setLoading(false);
-      setError('The dynamic CV is not configured yet. The portfolio administrator must connect the database and publish CV records.');
-      return;
-    }
+    if (!portfolioApi.configured) return;
     Promise.all(cvSections.map(section => portfolioApi.publicList(section)))
       .then(groups => { if (active) setRecords(groups.flat()); })
       .catch(err => { if (active) setError(err instanceof Error ? err.message : 'Unable to load CV information.'); })
