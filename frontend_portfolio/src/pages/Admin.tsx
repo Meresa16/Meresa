@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { LogOut, Plus, Save, Trash2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { portfolioApi, PortfolioRecord, PortfolioSection, parseRecordData } from '../lib/portfolio-api';
 
@@ -35,15 +35,15 @@ export default function Admin() {
   const visibleRecords = useMemo(() => records.filter((record) =>
     record.title.toLowerCase().includes(search.toLowerCase())), [records, search]);
 
-  async function load() {
+  const load = useCallback(async () => {
     setBusy(true);
     setError('');
     try { setRecords(await portfolioApi.adminList(section)); }
     catch (err) { setError(err instanceof Error ? err.message : 'Unable to load records.'); }
     finally { setBusy(false); }
-  }
+  }, [section]);
 
-  useEffect(() => { if (authenticated) void load(); }, [authenticated, section]);
+  useEffect(() => { if (authenticated) void load(); }, [authenticated, load]);
 
   async function signIn(event: FormEvent) {
     event.preventDefault();
