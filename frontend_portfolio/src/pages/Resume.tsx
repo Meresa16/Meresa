@@ -56,7 +56,7 @@ export default function Resume() {
   const sections = [
     { title: 'Professional Experience', records: experiences },
     { title: 'Education', records: education },
-    { title: 'Certifications & Training', records: credentials },
+    { title: 'Professional Training & Courses', records: credentials },
     { title: 'Technical Skills', records: skills },
     ...(format === 'full' ? [{ title: 'Selected Projects', records: projects }, { title: 'Additional Information', records: other }] : []),
   ].filter(section => section.records.length);
@@ -98,11 +98,18 @@ export default function Resume() {
                       <span className="text-xs text-gray-600">{value(record,'period') || [value(record,'startDate'), value(record,'current') ? 'Present' : value(record,'endDate')].filter(Boolean).join(' – ')}</span>
                     </div>
                     <p className="text-sm font-medium text-gray-700">{value(record,'organization','institution','issuer','category','position')}</p>
+                    {value(record,'credentialType') && <p className="text-xs text-gray-600">{value(record,'credentialType')}</p>}
                     {value(record,'description','summary') && <p className="mt-1 text-sm leading-relaxed">{value(record,'description','summary')}</p>}
                     {value(record,'verificationUrl','githubUrl','liveUrl','publicationUrl') && <p className="mt-1 break-all text-xs text-gray-600">{value(record,'verificationUrl','githubUrl','liveUrl','publicationUrl')}</p>}
                     {['responsibilities','achievements','technologies','skills','subjects'].map(key => {
                       const items = list(record,key);
-                      return items.length ? <p key={key} className="mt-1 text-sm"><strong className="capitalize">{key}: </strong>{items.join('; ')}</p> : null;
+                      if (!items.length) return null;
+                      return <div key={key} className="mt-1 text-sm">
+                        <strong className="capitalize">{key}:</strong>
+                        <ul className="ml-5 mt-1 list-disc space-y-0.5">
+                          {items.map((item,index) => <li key={index}>{item}</li>)}
+                        </ul>
+                      </div>;
                     })}
                   </div>
                 ))}
