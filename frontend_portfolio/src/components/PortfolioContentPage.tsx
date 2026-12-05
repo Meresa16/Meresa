@@ -12,7 +12,7 @@ function textValue(value: unknown): string {
 }
 
 function displayDate(value: string): string {
-  if (!/^\\d{4}(-\\d{2}(-\\d{2})?)?$/.test(value)) return value;
+  if (!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(value)) return value;
   const [year, month] = value.split('-').map(Number);
   if (!month) return String(year);
   return new Date(year, month - 1, 1).toLocaleDateString('en', { month: 'short', year: 'numeric' });
@@ -153,7 +153,7 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
             {sectionRecords.map(record => {
               const media = textValue(record.data.mediaUrl || record.data.photoUrl || record.data.imageUrl);
               const mediaIsLocal = media.startsWith('/');
-              const mediaIsPdf = /\\.pdf(?:$|\\?)/i.test(media);
+              const mediaIsPdf = /\.pdf(?:$|\?)/i.test(media);
               return <article key={record.id} className="overflow-hidden rounded-xl border border-gray-200/80 bg-white/90 p-5 shadow-sm dark:border-white/10 dark:bg-gray-900/70">
                 <h3 className="text-lg font-bold text-gray-900 dark:text-white">{record.title}</h3>
                 {textValue(record.data.organization || record.data.institution || record.data.issuer) && <p className="mt-1 font-medium text-indigo-700 dark:text-indigo-300">{textValue(record.data.organization || record.data.institution || record.data.issuer)}</p>}
