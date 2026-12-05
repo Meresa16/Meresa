@@ -37,7 +37,7 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
       .catch(() => { if(active) { setFailed(true); setRecords([]); } })
       .finally(() => { if(active) setLoading(false); });
     return () => { active = false; };
-  }, [sectionKey]);
+  }, [sectionKey, fallback]);
   const grouped = useMemo(() => records.reduce<Record<string,PortfolioRecord[]>>((acc,record) => {
     (acc[record.section] ||= []).push(record); return acc;
   },{}),[records]);
@@ -63,6 +63,7 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
           <div className="grid gap-5 md:grid-cols-2">
             {items.map(record => {
               const media = String(record.data.mediaUrl || record.data.photoUrl || record.data.imageUrl || '');
+              const mediaIsLocal = media.startsWith('/');
               const mediaIsPdf = /\.pdf(?:$|\?)/i.test(media);
               return <article key={record.id} className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white/90 p-6 shadow-lg shadow-slate-900/5 dark:border-white/10 dark:bg-gray-900/70">
                 <h3 className="text-xl font-bold text-gray-900 dark:text-white">{record.title}</h3>
@@ -71,7 +72,7 @@ export default function PortfolioContentPage({ title, eyebrow, description, sect
                   {(record.data.period || record.data.startDate) && <span className="inline-flex items-center gap-1"><CalendarDays size={14}/>{String(record.data.period || [record.data.startDate,record.data.current ? 'Present' : record.data.endDate].filter(Boolean).join(' – '))}</span>}
                   {record.data.location && <span className="inline-flex items-center gap-1"><MapPin size={14}/>{String(record.data.location)}</span>}
                 </p> : null}
-                {media && isHttpUrl(media) && (mediaIsPdf
+                {media && (isHttpUrl(media) || mediaIsLocal) && (mediaIsPdf
                   ? <a href={media} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 underline dark:text-indigo-300"><FileText size={16}/> View attachment</a>
                   : <a href={media} target="_blank" rel="noopener noreferrer"><img src={media} alt={record.title} loading="lazy" className="mt-4 max-h-64 w-full rounded-xl object-cover"/></a>)}
                 <dl className="mt-4 space-y-3">
