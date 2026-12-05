@@ -1,21 +1,96 @@
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import { LogOut, Plus, Save, Trash2, RefreshCw, ShieldCheck } from 'lucide-react';
-import { portfolioApi, PortfolioRecord, PortfolioSection, parseRecordData } from '../lib/portfolio-api';
+import { LogOut, Plus, Save, Trash2, RefreshCw, ShieldCheck, Upload } from 'lucide-react';
+import { portfolioApi, PortfolioRecord, PortfolioSection } from '../lib/portfolio-api';
 
+type Field = { key: string; label: string; kind?: 'text' | 'textarea' | 'list' | 'url' | 'date'; hint?: string };
 const sections: { id: PortfolioSection; label: string }[] = [
-  { id: 'profile', label: 'Profile' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'education', label: 'Education' },
-  { id: 'certification', label: 'Certificates & training' },
-  { id: 'skill_category', label: 'Skill categories' },
-  { id: 'skill', label: 'Skills' },
-  { id: 'project', label: 'Projects' },
-  { id: 'language', label: 'Languages' },
-  { id: 'award', label: 'Awards' },
-  { id: 'publication', label: 'Publications' },
+  { id: 'profile', label: 'Profile' }, { id: 'experience', label: 'Experience' },
+  { id: 'education', label: 'Education' }, { id: 'certification', label: 'Certificates & training' },
+  { id: 'skill_category', label: 'Skill categories' }, { id: 'skill', label: 'Skills' },
+  { id: 'project', label: 'Projects' }, { id: 'language', label: 'Languages' },
+  { id: 'award', label: 'Awards' }, { id: 'publication', label: 'Publications' },
 ];
 
-const emptyData = '{\n  "description": ""\n}';
+const fields: Record<PortfolioSection, Field[]> = {
+  profile: [
+    { key: 'headline', label: 'Professional headline' }, { key: 'summary', label: 'Professional summary', kind: 'textarea' },
+    { key: 'email', label: 'Email', hint: 'Public contact email' }, { key: 'phone', label: 'Phone' },
+    { key: 'location', label: 'Location' }, { key: 'website', label: 'Website URL', kind: 'url' },
+    { key: 'linkedinUrl', label: 'LinkedIn URL', kind: 'url' }, { key: 'githubUrl', label: 'GitHub URL', kind: 'url' },
+  ],
+  experience: [
+    { key: 'role', label: 'Job title' }, { key: 'organization', label: 'Organization' },
+    { key: 'location', label: 'Location' }, { key: 'employmentType', label: 'Employment type' },
+    { key: 'startDate', label: 'Start date', kind: 'date' }, { key: 'endDate', label: 'End date', hint: 'Use Present for a current role' },
+    { key: 'description', label: 'Role overview', kind: 'textarea' },
+    { key: 'responsibilities', label: 'Responsibilities', kind: 'list', hint: 'One item per line' },
+    { key: 'achievements', label: 'Achievements', kind: 'list', hint: 'One item per line' },
+    { key: 'technologies', label: 'Tools and technologies', kind: 'list', hint: 'Comma-separated or one per line' },
+  ],
+  education: [
+    { key: 'degree', label: 'Degree / qualification' }, { key: 'institution', label: 'Institution' },
+    { key: 'location', label: 'Location' }, { key: 'startDate', label: 'Start date', kind: 'date' },
+    { key: 'endDate', label: 'End date', kind: 'date' }, { key: 'grade', label: 'Grade / CGPA' },
+    { key: 'subjects', label: 'Relevant coursework', kind: 'list' }, { key: 'description', label: 'Additional details', kind: 'textarea' },
+  ],
+  certification: [
+    { key: 'credentialType', label: 'Credential type' }, { key: 'issuer', label: 'Issuing organization' },
+    { key: 'issueDate', label: 'Issue date', kind: 'date' }, { key: 'expirationDate', label: 'Expiration date', kind: 'date' },
+    { key: 'credentialId', label: 'Credential ID' }, { key: 'verificationUrl', label: 'Verification URL', kind: 'url' },
+    { key: 'description', label: 'Description', kind: 'textarea' },
+  ],
+  skill_category: [
+    { key: 'description', label: 'Category description', kind: 'textarea' },
+    { key: 'skills', label: 'Skills in this category', kind: 'list', hint: 'One skill per line' },
+  ],
+  skill: [
+    { key: 'category', label: 'Skill category' }, { key: 'proficiency', label: 'Proficiency' },
+    { key: 'description', label: 'Description', kind: 'textarea' },
+  ],
+  project: [
+    { key: 'organization', label: 'Organization / client' }, { key: 'role', label: 'Your role' },
+    { key: 'startDate', label: 'Start date', kind: 'date' }, { key: 'endDate', label: 'End date' },
+    { key: 'description', label: 'Project description', kind: 'textarea' },
+    { key: 'responsibilities', label: 'Your contributions', kind: 'list' },
+    { key: 'technologies', label: 'Technologies', kind: 'list' },
+    { key: 'githubUrl', label: 'Repository URL', kind: 'url' }, { key: 'liveUrl', label: 'Live project URL', kind: 'url' },
+    { key: 'mediaUrl', label: 'Image / document URL', kind: 'url' },
+  ],
+  language: [
+    { key: 'proficiency', label: 'Proficiency' }, { key: 'description', label: 'Additional details', kind: 'textarea' },
+  ],
+  award: [
+    { key: 'issuer', label: 'Issuing organization' }, { key: 'issueDate', label: 'Date received', kind: 'date' },
+    { key: 'description', label: 'Description', kind: 'textarea' }, { key: 'verificationUrl', label: 'Reference URL', kind: 'url' },
+  ],
+  publication: [
+    { key: 'authors', label: 'Authors' }, { key: 'publisher', label: 'Publisher / journal' },
+    { key: 'issueDate', label: 'Publication date', kind: 'date' }, { key: 'description', label: 'Abstract / description', kind: 'textarea' },
+    { key: 'publicationUrl', label: 'Publication URL', kind: 'url' },
+  ],
+};
+
+const listKeys = new Set(['responsibilities', 'achievements', 'technologies', 'subjects', 'skills']);
+const emptyData = (): Record<string, unknown> => Object.fromEntries(
+  Object.values(fields).flat().map(field => [field.key, '']),
+);
+
+function valueForInput(value: unknown): string {
+  if (Array.isArray(value)) return value.join('\n');
+  return value == null ? '' : String(value);
+}
+
+function normalizeData(section: PortfolioSection, values: Record<string, string>) {
+  const result: Record<string, unknown> = {};
+  for (const field of fields[section]) {
+    const value = values[field.key]?.trim() ?? '';
+    if (!value) continue;
+    result[field.key] = listKeys.has(field.key)
+      ? value.split(/[,\n]/).map(item => item.trim()).filter(Boolean)
+      : value;
+  }
+  return result;
+}
 
 export default function Admin() {
   const [authenticated, setAuthenticated] = useState(portfolioApi.isAuthenticated());
@@ -25,19 +100,18 @@ export default function Admin() {
   const [records, setRecords] = useState<PortfolioRecord[]>([]);
   const [editing, setEditing] = useState<PortfolioRecord | null>(null);
   const [title, setTitle] = useState('');
-  const [dataText, setDataText] = useState(emptyData);
+  const [values, setValues] = useState<Record<string, string>>({});
   const [published, setPublished] = useState(false);
   const [order, setOrder] = useState('0');
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  const visibleRecords = useMemo(() => records.filter((record) =>
+  const visibleRecords = useMemo(() => records.filter(record =>
     record.title.toLowerCase().includes(search.toLowerCase())), [records, search]);
 
   const load = useCallback(async () => {
-    setBusy(true);
-    setError('');
+    setBusy(true); setError('');
     try { setRecords(await portfolioApi.adminList(section)); }
     catch (err) { setError(err instanceof Error ? err.message : 'Unable to load records.'); }
     finally { setBusy(false); }
@@ -45,31 +119,29 @@ export default function Admin() {
 
   useEffect(() => { if (authenticated) void load(); }, [authenticated, load]);
 
+  function startNew() {
+    setEditing(null); setTitle(''); setValues({}); setPublished(false); setOrder(String(records.length));
+  }
+
+  function startEdit(record: PortfolioRecord) {
+    setEditing(record); setTitle(record.title);
+    setValues(Object.fromEntries(fields[section].map(field => [field.key, valueForInput(record.data[field.key])])));
+    setPublished(record.is_published); setOrder(String(record.sort_order));
+  }
+
   async function signIn(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true); setError('');
+    event.preventDefault(); setBusy(true); setError('');
     try { await portfolioApi.login(email, password); setAuthenticated(true); setPassword(''); }
     catch (err) { setError(err instanceof Error ? err.message : 'Sign-in failed.'); }
     finally { setBusy(false); }
   }
 
-  function startNew() {
-    setEditing(null); setTitle(''); setDataText(emptyData); setPublished(false); setOrder(String(records.length));
-  }
-
-  function startEdit(record: PortfolioRecord) {
-    setEditing(record); setTitle(record.title); setDataText(JSON.stringify(record.data, null, 2));
-    setPublished(record.is_published); setOrder(String(record.sort_order));
-  }
-
   async function save(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true); setError('');
+    event.preventDefault(); setBusy(true); setError('');
     try {
       await portfolioApi.save({
-        ...(editing ? { id: editing.id } : {}),
-        section, title: title.trim(), data: parseRecordData(dataText),
-        is_published: published, sort_order: Number(order) || 0,
+        ...(editing ? { id: editing.id } : {}), section, title: title.trim(),
+        data: normalizeData(section, values), is_published: published, sort_order: Number(order) || 0,
       });
       await load(); startNew();
     } catch (err) { setError(err instanceof Error ? err.message : 'Unable to save record.'); }
@@ -81,10 +153,7 @@ export default function Admin() {
     setBusy(true); setError('');
     try {
       const mediaUrl = await portfolioApi.uploadMedia(file);
-      let current: Record<string, unknown> = {};
-      try { current = parseRecordData(dataText); } catch { /* keep editor content intact; upload URL is shown below */ }
-      current.mediaUrl = mediaUrl;
-      setDataText(JSON.stringify(current, null, 2));
+      setValues(current => ({ ...current, mediaUrl }));
     } catch (err) { setError(err instanceof Error ? err.message : 'Upload failed.'); }
     finally { setBusy(false); }
   }
@@ -97,20 +166,18 @@ export default function Admin() {
     finally { setBusy(false); }
   }
 
-  if (!authenticated) {
-    return (
-      <main className="min-h-screen bg-slate-950 px-4 py-20 text-slate-100">
-        <form onSubmit={signIn} className="mx-auto max-w-md space-y-5 rounded-2xl border border-white/10 bg-slate-900 p-8 shadow-2xl">
-          <div className="flex items-center gap-3"><ShieldCheck className="text-indigo-400" size={30} /><div><p className="text-sm text-indigo-300">Portfolio administration</p><h1 className="text-2xl font-bold">Sign in</h1></div></div>
-          <label className="block text-sm">Email<input required type="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
-          <label className="block text-sm">Password<input required type="password" value={password} onChange={e => setPassword(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
-          {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
-          <button disabled={busy || !portfolioApi.configured} className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold disabled:opacity-50">{busy ? 'Signing in…' : 'Sign in'}</button>
-          {!portfolioApi.configured && <p className="text-sm text-amber-300">Database setup required. Configure the Supabase environment variables before signing in.</p>}
-        </form>
-      </main>
-    );
-  }
+  if (!authenticated) return (
+    <main className="min-h-screen bg-slate-950 px-4 py-20 text-slate-100">
+      <form onSubmit={signIn} className="mx-auto max-w-md space-y-5 rounded-2xl border border-white/10 bg-slate-900 p-8 shadow-2xl">
+        <div className="flex items-center gap-3"><ShieldCheck className="text-indigo-400" size={30} /><div><p className="text-sm text-indigo-300">Portfolio administration</p><h1 className="text-2xl font-bold">Sign in</h1></div></div>
+        <label className="block text-sm">Email<input required type="email" value={email} onChange={e => setEmail(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
+        <label className="block text-sm">Password<input required type="password" value={password} onChange={e => setPassword(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
+        {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+        <button disabled={busy || !portfolioApi.configured} className="w-full rounded-lg bg-indigo-600 px-4 py-3 font-semibold disabled:opacity-50">{busy ? 'Signing in…' : 'Sign in'}</button>
+        {!portfolioApi.configured && <p className="text-sm text-amber-300">Database setup required. Configure the Supabase environment variables before signing in.</p>}
+      </form>
+    </main>
+  );
 
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-8 text-slate-100 sm:px-6">
@@ -121,11 +188,11 @@ export default function Admin() {
         </header>
         <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
           <nav className="flex gap-2 overflow-x-auto lg:flex-col">
-            {sections.map(item => <button key={item.id} onClick={() => { setSection(item.id); startNew(); }} className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm ${section === item.id ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}`}>{item.label}</button>)}
+            {sections.map(item => <button key={item.id} onClick={() => { setSection(item.id); setEditing(null); setTitle(''); setValues({}); setSearch(''); }} className={`whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm ${section === item.id ? 'bg-indigo-600 text-white' : 'bg-slate-900 text-slate-300 hover:bg-slate-800'}`}>{item.label}</button>)}
           </nav>
-          <section className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(340px,0.9fr)]">
+          <section className="grid gap-6 xl:grid-cols-[minmax(0,0.8fr)_minmax(360px,1.2fr)]">
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
-              <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-semibold">{sections.find(s => s.id === section)?.label}</h2><button onClick={() => void load()} className="rounded-lg border border-slate-700 p-2" aria-label="Refresh"><RefreshCw size={16} /></button></div>
+              <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-xl font-semibold">{sections.find(item => item.id === section)?.label}</h2><button onClick={() => void load()} className="rounded-lg border border-slate-700 p-2" aria-label="Refresh"><RefreshCw size={16} /></button></div>
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search records…" className="mb-4 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm" />
               <div className="space-y-2">
                 {visibleRecords.map(record => <article key={record.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-800 p-3"><button onClick={() => startEdit(record)} className="min-w-0 flex-1 text-left"><span className="block truncate font-medium">{record.title}</span><span className="text-xs text-slate-400">Order {record.sort_order} · {record.is_published ? 'Published' : 'Draft'}</span></button><button onClick={() => void remove(record)} className="rounded-lg p-2 text-rose-300 hover:bg-rose-950" aria-label={`Delete ${record.title}`}><Trash2 size={16} /></button></article>)}
@@ -136,8 +203,16 @@ export default function Admin() {
             <form onSubmit={save} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5">
               <h2 className="text-xl font-semibold">{editing ? 'Edit record' : 'New record'}</h2>
               <label className="block text-sm">Title<input required value={title} onChange={e => setTitle(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
-              <label className="block text-sm">Record details (JSON)<textarea required rows={16} value={dataText} onChange={e => setDataText(e.target.value)} spellCheck={false} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 p-3 font-mono text-xs" /></label>
-              <label className="block text-sm">Upload certificate, profile image or project media<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,application/pdf,image/jpeg,image/png,image/webp" onChange={e => void uploadFile(e.target.files?.[0])} className="mt-2 block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-2 file:text-slate-100" /><span className="mt-1 block text-xs text-slate-400">JPG, PNG, WebP or PDF · maximum 10 MB. Uploaded URL is added to the record JSON as mediaUrl.</span></label>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {fields[section].map(field => <label key={field.key} className={`block text-sm ${field.kind === 'textarea' || field.kind === 'list' ? 'sm:col-span-2' : ''}`}>{field.label}
+                  {field.kind === 'textarea' || field.kind === 'list'
+                    ? <textarea rows={field.kind === 'list' ? 3 : 5} value={values[field.key] || ''} onChange={e => setValues(current => ({ ...current, [field.key]: e.target.value }))} placeholder={field.hint || ''} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 p-3" />
+                    : <input type={field.kind === 'date' ? 'date' : field.kind === 'url' ? 'url' : 'text'} value={values[field.key] || ''} onChange={e => setValues(current => ({ ...current, [field.key]: e.target.value }))} placeholder={field.hint || ''} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />}
+                  {field.hint && field.kind !== 'list' && <span className="mt-1 block text-xs text-slate-400">{field.hint}</span>}
+                </label>)}
+              </div>
+              <label className="block text-sm">Upload certificate, profile image or project media<input type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,application/pdf,image/jpeg,image/png,image/webp" onChange={e => void uploadFile(e.target.files?.[0])} className="mt-2 block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-2 file:text-slate-100" /><span className="mt-1 block text-xs text-slate-400">JPG, PNG, WebP or PDF · maximum 10 MB.</span></label>
+              {typeof values.mediaUrl === 'string' && values.mediaUrl && <p className="break-all text-xs text-emerald-300">Uploaded media: {values.mediaUrl}</p>}
               <label className="block text-sm">Display order<input type="number" value={order} onChange={e => setOrder(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" /></label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={published} onChange={e => setPublished(e.target.checked)} /> Publish this record</label>
               {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
