@@ -1,3 +1,4 @@
+import PublishedContent from '../components/PublishedContent';
 import { motion, useReducedMotion } from 'framer-motion';
 import { BarChart3, Database, ExternalLink, MapPin, Shield, ShieldCheck, User } from 'lucide-react';
 
@@ -171,6 +172,7 @@ export default function About() {
           </motion.a>
         </motion.section>
       </div>
+      <PublishedContent section="profile" heading="Published profile information" />
     </div>
   );
 }
