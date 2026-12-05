@@ -126,7 +126,7 @@ export default function Home() {
           </motion.h1>
 
           <p
-            aria-label="{displayHeadline || 'I am a Cyber Data Analyst, Data Scientist, and Data Engineer'}"
+            aria-label="{displayHeadline || '{displayHeadline || 'I am a Cyber Data Analyst, Data Scientist, and Data Engineer'}'}"
             className="mt-5 flex min-h-12 items-center text-xl font-semibold text-slate-100 sm:text-2xl"
           >
             <span aria-hidden="true" className="mr-2 text-indigo-300">I am a</span>
@@ -160,8 +160,7 @@ export default function Home() {
             transition={{ delay: 0.4, duration: 0.65 }}
             className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-200 sm:text-xl"
           >
-            I design data pipelines, analytics, and software that turn complex information
-            into useful insights and practical decisions.
+            {displaySummary || 'I design data pipelines, analytics, and software that turn complex information into useful insights and practical decisions.'}
           </motion.p>
           <p className="mt-4 text-sm text-slate-300">{typeof profile?.data.location === 'string' ? profile.data.location : 'Addis Ababa, Ethiopia'}</p>
 
