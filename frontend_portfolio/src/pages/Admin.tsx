@@ -126,7 +126,7 @@ export default function Admin() {
 
   function startEdit(record: PortfolioRecord) {
     setEditing(record); setTitle(record.title);
-    setValues(Object.fromEntries(fields[section].map(field => [field.key, valueForInput(record.data[field.key])])));
+    setValues({ ...Object.fromEntries(fields[section].map(field => [field.key, valueForInput(record.data[field.key])])), mediaUrl: valueForInput(record.data.mediaUrl) });
     setPublished(record.is_published); setOrder(String(record.sort_order));
   }
 
