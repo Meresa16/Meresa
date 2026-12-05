@@ -29,8 +29,8 @@ export default function Resume() {
   useEffect(() => {
     let active = true;
     if (!portfolioApi.configured) return;
-    Promise.all(cvSections.map(section => portfolioApi.publicList(section)))
-      .then(groups => { if (active) setRecords(groups.flat()); })
+    portfolioApi.publicListMany(cvSections)
+      .then(items => { if (active) setRecords(items); })
       .catch(err => { if (active) setError(err instanceof Error ? err.message : 'Unable to load CV information.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
@@ -38,7 +38,11 @@ export default function Resume() {
 
   const bySection = useMemo(() => {
     const grouped = new Map<PortfolioSection, PortfolioRecord[]>();
-    records.forEach(record => grouped.set(record.section, [...(grouped.get(record.section) || []), record]));
+    records.forEach(record => {
+      const sectionRecords = grouped.get(record.section);
+      if (sectionRecords) sectionRecords.push(record);
+      else grouped.set(record.section, [record]);
+    });
     return grouped;
   }, [records]);
   const profile = bySection.get('profile')?.[0];
@@ -81,7 +85,7 @@ export default function Resume() {
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600">
               {['email','phone','location','website','linkedinUrl','githubUrl'].map(key => profile?.data[key] ? <span key={key}>{String(profile.data[key])}</span> : null)}
             </div>
-            {value(profile!, 'summary','about') && <p className="mt-4 text-sm leading-relaxed">{value(profile!, 'summary','about')}</p>}
+            {value(profile, 'summary','about') && <p className="mt-4 text-sm leading-relaxed">{value(profile, 'summary','about')}</p>}
           </header>
           {sections.map(section => (
             <section key={section.title} className="cv-section mt-7">
