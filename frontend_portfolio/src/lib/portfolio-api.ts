@@ -17,6 +17,7 @@ export interface PortfolioRecord {
 }
 
 const tokenKey = 'portfolio-admin-session';
+const refreshKey = 'portfolio-admin-refresh';
 
 function config() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
@@ -31,8 +32,7 @@ function accessToken() {
 
 async function request<T>(path: string, init: RequestInit = {}, authenticated = false): Promise<T> {
   const { url, key } = config();
-  const token = authenticated ? accessToken() : null;
-  const response = await fetch(`${url}${path}`, {
+  const send = (token: string | null) => fetch(`${url}${path}`, {
     ...init,
     headers: {
       apikey: key,
@@ -41,6 +41,30 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
       ...(init.headers || {}),
     },
   });
+
+  let token = authenticated ? accessToken() : null;
+  let response = await send(token);
+  if (response.status === 401 && authenticated) {
+    const refreshToken = sessionStorage.getItem(refreshKey);
+    if (refreshToken) {
+      const refreshed = await fetch(`${url}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: { apikey: key, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+      if (refreshed.ok) {
+        const session = await refreshed.json() as { access_token: string; refresh_token: string };
+        sessionStorage.setItem(tokenKey, session.access_token);
+        sessionStorage.setItem(refreshKey, session.refresh_token);
+        token = session.access_token;
+        response = await send(token);
+      } else {
+        sessionStorage.removeItem(tokenKey);
+    sessionStorage.removeItem(refreshKey);
+        sessionStorage.removeItem(refreshKey);
+      }
+    }
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
     throw new Error(body.message || body.msg || body.error_description || `Request failed (${response.status})`);
@@ -62,6 +86,7 @@ export const portfolioApi = {
       { method: 'POST', body: JSON.stringify({ email, password }) },
     );
     sessionStorage.setItem(tokenKey, result.access_token);
+    sessionStorage.setItem(refreshKey, result.refresh_token);
     return result.user;
   },
   logout() {
