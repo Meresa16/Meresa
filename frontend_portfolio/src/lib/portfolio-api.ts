@@ -60,7 +60,6 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
         response = await send(token);
       } else {
         sessionStorage.removeItem(tokenKey);
-    sessionStorage.removeItem(refreshKey);
         sessionStorage.removeItem(refreshKey);
       }
     }
@@ -92,6 +91,7 @@ export const portfolioApi = {
   logout() {
     const token = accessToken();
     sessionStorage.removeItem(tokenKey);
+    sessionStorage.removeItem(refreshKey);
     if (token && SUPABASE_URL && SUPABASE_ANON_KEY) {
       void fetch(`${SUPABASE_URL.replace(/\/$/, '')}/auth/v1/logout`, {
         method: 'POST',
