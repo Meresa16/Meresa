@@ -1,3 +1,4 @@
+import PublishedContent from '../components/PublishedContent';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Award, CalendarDays, ExternalLink, GraduationCap } from 'lucide-react';
 
@@ -198,6 +199,7 @@ export default function Education() {
           </section>
         </div>
       </div>
+      <PublishedContent section={['education', 'certification']} heading="Published education and credentials" />
     </div>
   );
 }
