@@ -18,6 +18,13 @@ export interface PortfolioRecord {
 
 const tokenKey = 'portfolio-admin-session';
 const refreshKey = 'portfolio-admin-refresh';
+const PUBLIC_CACHE_TTL_MS = 60_000;
+const publicCache = new Map<string, { expiresAt: number; records: PortfolioRecord[] }>();
+const publicRequests = new Map<string, Promise<PortfolioRecord[]>>();
+
+function clearPublicCache() {
+  publicCache.clear();
+}
 
 function config() {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
@@ -75,10 +82,29 @@ async function request<T>(path: string, init: RequestInit = {}, authenticated = 
 
 export const portfolioApi = {
   configured: Boolean(SUPABASE_URL && SUPABASE_ANON_KEY),
+  async publicListMany(sections: PortfolioSection[]) {
+    const uniqueSections = [...new Set(sections)];
+    if (!uniqueSections.length) return [] as PortfolioRecord[];
+    const cacheKey = uniqueSections.slice().sort().join(',');
+    const cached = publicCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) return cached.records;
+
+    const pending = publicRequests.get(cacheKey);
+    if (pending) return pending;
+
+    const sectionFilter = `in.(${uniqueSections.map(section => encodeURIComponent(section)).join(',')})`;
+    const query = `/rest/v1/portfolio_content?select=*&section=${sectionFilter}&is_published=eq.true&order=sort_order.asc,created_at.desc`;
+    const requestPromise = request<PortfolioRecord[]>(query)
+      .then(records => {
+        publicCache.set(cacheKey, { records, expiresAt: Date.now() + PUBLIC_CACHE_TTL_MS });
+        return records;
+      })
+      .finally(() => publicRequests.delete(cacheKey));
+    publicRequests.set(cacheKey, requestPromise);
+    return requestPromise;
+  },
   async publicList(section: PortfolioSection) {
-    return request<PortfolioRecord[]>(
-      `/rest/v1/portfolio_content?select=*&section=eq.${encodeURIComponent(section)}&is_published=eq.true&order=sort_order.asc,created_at.desc`,
-    );
+    return this.publicListMany([section]);
   },
   async login(email: string, password: string) {
     const result = await request<{ access_token: string; refresh_token: string; user: { email?: string } }>(
@@ -111,7 +137,7 @@ export const portfolioApi = {
   },
   async save(record: Partial<PortfolioRecord> & { section: PortfolioSection; title: string; data: Record<string, unknown> }) {
     const isNew = !record.id;
-    return request<PortfolioRecord[]>(
+    const result = await request<PortfolioRecord[]>(
       `/rest/v1/portfolio_content${isNew ? '' : `?id=eq.${record.id}`}`,
       {
         method: isNew ? 'POST' : 'PATCH',
@@ -119,6 +145,8 @@ export const portfolioApi = {
         body: JSON.stringify(record),
       }, true,
     );
+    clearPublicCache();
+    return result;
   },
   async uploadMedia(file: File) {
     const allowed = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
@@ -142,6 +170,7 @@ export const portfolioApi = {
   },
   async remove(id: string) {
     await request<void>(`/rest/v1/portfolio_content?id=eq.${id}`, { method: 'DELETE' }, true);
+    clearPublicCache();
   },
 };
 
