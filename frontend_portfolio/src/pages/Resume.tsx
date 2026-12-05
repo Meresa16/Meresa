@@ -63,7 +63,7 @@ export default function Resume() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-gray-100 to-indigo-50 px-4 py-16 dark:from-gray-950 dark:via-gray-900 dark:to-indigo-950 sm:px-6">
-      <style>{`@media print { body { background: white !important; } .cv-controls { display:none !important; } .cv-sheet { box-shadow:none !important; border:0 !important; max-width:none !important; } .cv-section { break-inside:avoid; } }`}</style>
+      <style>{`@page { size: A4; margin: 14mm; } @media print { html, body { background: white !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .cv-controls { display:none !important; } .cv-sheet { box-shadow:none !important; border:0 !important; max-width:none !important; padding:0 !important; } .cv-section { break-inside:avoid; } a { color: inherit !important; text-decoration: none !important; } }`}</style>
       <div className="mx-auto max-w-5xl">
         <motion.header initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="cv-controls mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/80 bg-white/85 p-5 shadow-lg dark:border-white/10 dark:bg-gray-900/75">
           <div className="flex items-center gap-3"><FileText className="text-indigo-600" size={26} /><div><p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-300">Professional profile</p><h1 className="text-2xl font-bold text-gray-900 dark:text-white">Dynamic CV</h1></div></div>
